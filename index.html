@@ -593,7 +593,7 @@ const firebaseConfig = {
 };
 
 const CONFIG = {
-  versao: "1.0",
+  versao: "1.0.1",
   ano: 2027,
   // Perfis do Agendamento que podem editar o calendário (precisa bater com gestaoCalendario() no firestore.rules)
   perfisGestao: ["admin", "direcao", "vice", "supervisor"],
@@ -928,8 +928,16 @@ function lerCsv(txt) {
   if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
   return linhas;
 }
+/** Aceita o link "Página da Web" (pubhtml) ou o de CSV e devolve sempre o de CSV. */
+function linkCsv(u) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  if (/\/pubhtml/.test(u)) u = u.replace("/pubhtml", "/pub");
+  if (/\/pub\?|\/pub$/.test(u) && !/output=csv/.test(u)) u += (u.includes("?") ? "&" : "?") + "output=csv";
+  return u;
+}
 async function carregarAniversariantes() {
-  const url = (S.config.urlAniversariantes || "").trim();
+  const url = linkCsv(S.config.urlAniversariantes);
   S.aniv = new Map(); S.anivErro = ""; S.anivCarregado = false;
   if (!url) { S.anivErro = "sem-link"; renderTudo(); return; }
   try {
