@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<!--
+  Iolux — arquitetura de ideias para a educação
+  © 2026 Luana Dias. Todos os direitos reservados.
+  Projeto: Calendário Escolar · Planner da Gestão · Versão 1.0
+  Base legal: Resolução SEE/MG nº 5.328, de 10/11/2026 (Calendário Escolar 2027)
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendário Escolar 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ================= TEMA COLORIDO (tons pastel) ================= */
+  :root {
+    --fundo: #fdf8f3; --papel: #ffffff; --papel-2: #fbf4ec;
+    --texto: #4a3324; --suave: #8b7464; --borda: #efe2d4; --borda-forte: #e2cfbc;
+    --marrom: #7b5236; --marrom-escuro: #5e3d27; --marrom-claro: #f5eadf;
+    --raio: 16px; --sombra: 0 1px 2px rgba(91,58,34,.05), 0 8px 24px rgba(91,58,34,.07);
+    /* situações do dia */
+    --letivo-bg: #e8f5ec; --letivo-tx: #2d6a43; --letivo-bd: #bfe3cb;
+    --feriado-bg: #fde3e6; --feriado-tx: #a3364a; --feriado-bd: #f6bcc6;
+    --recesso-bg: #fff2cc; --recesso-tx: #87620d; --recesso-bd: #f3dc95;
+    --ferias-bg: #fff7de; --ferias-tx: #87620d; --ferias-bd: #f6e7b4;
+    --escolar-bg: #e2eefc; --escolar-tx: #2b5797; --escolar-bd: #b8d2f3;
+    --sabado-bg: #d8f2ef; --sabado-tx: #1d6b64; --sabado-bd: #a6ddd6;
+    --fds-bg: #faf5f0; --fds-tx: #b6a495;
+    --fora-bg: #f6f1ec; --fora-tx: #b6a495;
+    /* tipos de evento */
+    --ev-evento: #8a5cc2; --ev-reuniao: #2b7bb9; --ev-formacao: #2b5797; --ev-avaliacao: #d07a2a;
+    --ev-prazo: #c2556b; --ev-comemorativa: #4f9a6b; --ev-feriado: #a3364a; --ev-recesso: #a57a12;
+    --ev-escolar: #2b5797; --ev-sabado: #1d6b64; --marcador: #5fb47f; --aniv: #e07aa0;
+    --pontos-1: #f7c6d4; --pontos-2: #bcd7f5; --pontos-3: #f8e3a3; --pontos-4: #d7c4f2;
+  }
+  /* ================= TEMA NEUTRO ================= */
+  [data-tema="neutro"] {
+    --fundo: #f7f6f4; --papel: #ffffff; --papel-2: #f3f1ee;
+    --texto: #2f2c29; --suave: #77716b; --borda: #e6e2dd; --borda-forte: #d6d0c9;
+    --marrom: #4b4640; --marrom-escuro: #2f2c29; --marrom-claro: #eeebe7;
+    --letivo-bg: #f1f4f1; --letivo-tx: #3d5a45; --letivo-bd: #d5ddd6;
+    --feriado-bg: #ece3e1; --feriado-tx: #7a4a45; --feriado-bd: #d9c8c4;
+    --recesso-bg: #efebe3; --recesso-tx: #6d5f3f; --recesso-bd: #ddd5c4;
+    --ferias-bg: #f3f0ea; --ferias-tx: #6d5f3f; --ferias-bd: #e3ddd1;
+    --escolar-bg: #e7eaee; --escolar-tx: #3e4f66; --escolar-bd: #cfd6df;
+    --sabado-bg: #e4ecea; --sabado-tx: #35605a; --sabado-bd: #c8d8d4;
+    --fds-bg: #f6f5f3; --fds-tx: #aaa49e; --fora-bg: #f3f2f0; --fora-tx: #aaa49e;
+    --ev-evento: #6b5a7e; --ev-reuniao: #4d6a80; --ev-formacao: #3e4f66; --ev-avaliacao: #8a6a45;
+    --ev-prazo: #8a525e; --ev-comemorativa: #4d7259; --ev-feriado: #7a4a45; --ev-recesso: #6d5f3f;
+    --ev-escolar: #3e4f66; --ev-sabado: #35605a; --marcador: #6d8f78; --aniv: #9a6a7c;
+    --pontos-1: #e2ddd7; --pontos-2: #e2ddd7; --pontos-3: #e2ddd7; --pontos-4: #e2ddd7;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fundo);
+    color: var(--texto); font-size: 14.5px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+  /* bordas pontilhadas do planner */
+  body::before, body::after { content: ""; position: fixed; top: 0; bottom: 0; width: 14px; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, var(--pontos-1) 2.2px, transparent 2.6px),
+                      radial-gradient(circle, var(--pontos-2) 2.2px, transparent 2.6px),
+                      radial-gradient(circle, var(--pontos-3) 2.2px, transparent 2.6px),
+                      radial-gradient(circle, var(--pontos-4) 2.2px, transparent 2.6px);
+    background-size: 14px 56px; background-position: 7px 0, 7px 14px, 7px 28px, 7px 42px; background-repeat: repeat-y; }
+  body::before { left: 4px; } body::after { right: 4px; }
+  @media (max-width: 760px) { body::before, body::after { display: none; } }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .oculto { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ---------- botões e campos ---------- */
+  .btn { text-decoration: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 15px; cursor: pointer; font-weight: 600; font-size: 14px;
+    background: var(--marrom); color: #fff; transition: background .15s, border-color .15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--marrom-escuro); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.sec { background: var(--papel); color: var(--texto); border-color: var(--borda-forte); }
+  .btn.sec:hover { background: var(--marrom-claro); }
+  .btn.perigo { background: #b8404f; } .btn.perigo:hover { background: #973443; }
+  .btn.peq { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn.icone { padding: 6px 10px; }
+  label { display: block; font-size: 12.5px; font-weight: 600; margin: 12px 0 5px; color: var(--suave); }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=time], input[type=url], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--borda-forte); border-radius: 10px; background: #fff; }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #e9c9a8; outline-offset: 1px; }
+  .linha-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 520px) { .linha-campos { grid-template-columns: 1fr; } }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .checks label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; color: var(--texto); font-size: 13.5px; }
+  .dica { font-size: 12px; color: var(--suave); margin: 4px 0 0; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; }
+  .msg.erro { background: var(--feriado-bg); color: var(--feriado-tx); }
+  .msg.ok { background: var(--letivo-bg); color: var(--letivo-tx); }
+  .msg.info { background: var(--escolar-bg); color: var(--escolar-tx); }
+
+  /* ---------- topo ---------- */
+  header.topo { background: var(--papel); border-bottom: 1px solid var(--borda); position: sticky; top: 0; z-index: 20; }
+  .topo-in { max-width: 1180px; margin: 0 auto; padding: 12px 22px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .marca { width: 40px; height: 40px; flex-shrink: 0; }
+  .titulo { flex: 1; min-width: 200px; }
+  .titulo h1 { font-size: 18px; margin: 0; line-height: 1.2; }
+  .titulo small { color: var(--suave); font-size: 12.5px; }
+  .acoes-topo { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .quem { font-size: 12px; text-align: right; line-height: 1.25; color: var(--suave); }
+  .quem b { display: block; color: var(--texto); font-size: 13px; }
+  nav.abas { max-width: 1180px; margin: 0 auto; padding: 0 22px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+  nav.abas button { border: 0; background: none; padding: 9px 13px; cursor: pointer; font-weight: 600; color: var(--suave);
+    border-bottom: 3px solid transparent; white-space: nowrap; font-size: 13.5px; }
+  nav.abas button:hover { color: var(--texto); }
+  nav.abas button.ativa { color: var(--marrom); border-bottom-color: var(--marrom); }
+  main { max-width: 1180px; width: 100%; margin: 0 auto; padding: 20px 22px; flex: 1; position: relative; z-index: 1; }
+  .painel { background: var(--papel); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px 20px; margin-bottom: 18px; border: 1px solid var(--borda); }
+  .painel h2 { font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .painel h2 .emoji { font-size: 18px; }
+  .painel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); margin: 16px 0 8px; }
+  .vazio { color: var(--suave); font-size: 13.5px; padding: 6px 0; }
+  .aviso-topo { background: var(--recesso-bg); color: var(--recesso-tx); border: 1px solid var(--recesso-bd); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; }
+
+  /* ---------- selos ---------- */
+  .selo { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+  .st-letivo { background: var(--letivo-bg); color: var(--letivo-tx); border-color: var(--letivo-bd); }
+  .st-feriado { background: var(--feriado-bg); color: var(--feriado-tx); border-color: var(--feriado-bd); }
+  .st-recesso { background: var(--recesso-bg); color: var(--recesso-tx); border-color: var(--recesso-bd); }
+  .st-ferias { background: var(--ferias-bg); color: var(--ferias-tx); border-color: var(--ferias-bd); }
+  .st-escolar { background: var(--escolar-bg); color: var(--escolar-tx); border-color: var(--escolar-bd); }
+  .st-sabado { background: var(--sabado-bg); color: var(--sabado-tx); border-color: var(--sabado-bd); }
+  .st-fds { background: var(--fds-bg); color: var(--fds-tx); border-color: var(--borda); }
+  .st-fora { background: var(--fora-bg); color: var(--fora-tx); border-color: var(--borda); }
+
+  /* ---------- HOJE NA ESCOLA ---------- */
+  .hoje-cab { display: flex; gap: 18px; align-items: stretch; flex-wrap: wrap; }
+  .hoje-data { background: var(--marrom-claro); border-radius: 14px; padding: 14px 18px; min-width: 150px; text-align: center; }
+  .hoje-data .dsem { font-size: 13px; text-transform: capitalize; color: var(--suave); font-weight: 600; }
+  .hoje-data .dnum { font-size: 46px; font-weight: 700; line-height: 1.05; color: var(--marrom); }
+  .hoje-data .dmes { font-size: 14px; text-transform: capitalize; font-weight: 600; }
+  .hoje-info { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .hoje-info .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .lembrete { background: var(--papel-2); border: 1px dashed var(--borda-forte); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; }
+  .lembrete b { color: var(--marrom); }
+  .hoje-nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hoje-nav input { width: auto; padding: 6px 10px; }
+  .grade-hoje { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+  .grade-hoje .col { display: flex; flex-direction: column; gap: 18px; }
+  .grade-hoje .painel { margin-bottom: 0; }
+  @media (max-width: 900px) { .grade-hoje { grid-template-columns: 1fr; } }
+  .contagem-regressiva { font-size: 14px; }
+  .contagem-regressiva b { font-size: 22px; color: var(--marrom); }
+
+  /* itens (compromissos) */
+  .itens { display: flex; flex-direction: column; gap: 8px; }
+  .it { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 12px; background: var(--papel-2); border-left: 4px solid var(--cor, var(--borda-forte)); }
+  .it .hora { font-weight: 700; font-size: 12.5px; min-width: 70px; color: var(--cor, var(--suave)); font-variant-numeric: tabular-nums; }
+  .it .corpo { flex: 1; min-width: 0; }
+  .it .corpo b { display: block; font-size: 13.5px; font-weight: 600; }
+  .it .corpo small { display: block; color: var(--suave); font-size: 12px; }
+  .it .corpo p { margin: 4px 0 0; font-size: 12.5px; white-space: pre-wrap; }
+  .it .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--cor, var(--suave)); }
+  .it .acoes { display: flex; gap: 4px; }
+  .it.clicavel { cursor: pointer; } .it.clicavel:hover { filter: brightness(.98); }
+
+  /* semana */
+  .semana-lista { display: flex; flex-direction: column; gap: 6px; }
+  .sem-dia { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--borda); cursor: pointer; background: var(--papel); text-align: left; width: 100%; }
+  .sem-dia:hover { border-color: var(--borda-forte); }
+  .sem-dia.sel { border: 2px solid var(--marrom); padding: 7px 9px; }
+  .sem-dia .sd { font-size: 12px; font-weight: 600; color: var(--suave); text-transform: capitalize; line-height: 1.25; }
+  .sem-dia .sd b { display: block; font-size: 18px; color: var(--texto); }
+  .sem-dia ul { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+  .sem-dia li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sem-dia li::before { content: "●"; color: var(--cor, var(--suave)); margin-right: 6px; font-size: 9px; vertical-align: 2px; }
+
+  /* ---------- CALENDÁRIOS ---------- */
+  .ano-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 1050px) { .ano-grade { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) { .ano-grade { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .ano-grade { grid-template-columns: 1fr; } }
+  .mini { background: var(--papel); border: 1px solid var(--borda); border-radius: 14px; padding: 10px 10px 8px; }
+  .mini h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; gap: 6px; }
+  .mini h4 small { font-size: 10.5px; color: var(--suave); text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .mini .sem, .mini .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .mini .sem span { text-align: center; font-size: 10px; font-weight: 700; color: var(--suave); }
+  .mini .d { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11.5px; border-radius: 7px; border: 0; cursor: pointer; padding: 0; background: transparent; font-weight: 500; }
+  .mini .d.vz { visibility: hidden; cursor: default; }
+  .mini .d.hj { outline: 2px solid var(--marrom); outline-offset: -1px; font-weight: 700; }
+  .mini .d.ev::after { content: ""; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--marcador); }
+  .mini .d.an::before { content: ""; position: absolute; top: 2px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--aniv); }
+  #h-mes .mini .d { aspect-ratio: auto; height: 34px; }
+  .mini .rodape-mes { font-size: 10.5px; color: var(--suave); margin-top: 6px; text-align: right; }
+  .d.st-letivo, .c.st-letivo { background: var(--letivo-bg); color: var(--letivo-tx); }
+  .d.st-feriado, .c.st-feriado { background: var(--feriado-bg); color: var(--feriado-tx); font-weight: 700; }
+  .d.st-recesso, .c.st-recesso { background: var(--recesso-bg); color: var(--recesso-tx); }
+  .d.st-ferias, .c.st-ferias { background: var(--ferias-bg); color: var(--ferias-tx); }
+  .d.st-escolar, .c.st-escolar { background: var(--escolar-bg); color: var(--escolar-tx); font-weight: 700; }
+  .d.st-sabado, .c.st-sabado { background: var(--sabado-bg); color: var(--sabado-tx); font-weight: 700; }
+  .d.st-fds { color: var(--fds-tx); } .d.st-fora { color: var(--fora-tx); }
+  .c.st-fds, .c.st-fora { background: var(--fds-bg); }
+  .legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--suave); margin-top: 14px; align-items: center; }
+  .legenda i { display: inline-block; width: 13px; height: 13px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid rgba(0,0,0,.05); }
+  .legenda i.pt { width: 7px; height: 7px; border-radius: 50%; vertical-align: 1px; }
+
+  /* mês grande */
+  .mes-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .mes-cab h2 { margin: 0; font-size: 21px; }
+  .mes-cab .nav { display: flex; gap: 6px; }
+  .campanhas { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+  .campanhas span { font-size: 12px; background: var(--marrom-claro); color: var(--marrom); border-radius: 99px; padding: 3px 11px; font-weight: 600; }
+  .mes-sem, .mes-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .mes-sem div { text-align: center; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--suave); }
+  .c { min-height: 104px; border-radius: 12px; border: 1px solid var(--borda); padding: 6px 7px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; text-align: left; overflow: hidden; }
+  .c:hover { border-color: var(--borda-forte); box-shadow: 0 2px 8px rgba(91,58,34,.08); }
+  .c.vz { visibility: hidden; }
+  .c.hj { border: 2px solid var(--marrom); }
+  .c .n { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-weight: 700; font-size: 14px; }
+  .c .n small { font-size: 10px; font-weight: 600; opacity: .8; }
+  .c .ch { font-size: 11px; line-height: 1.3; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.78); color: var(--texto);
+    border-left: 3px solid var(--cor, var(--borda-forte)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c .mais { font-size: 10.5px; color: var(--suave); font-weight: 600; }
+  @media (max-width: 700px) {
+    .c { min-height: 64px; padding: 4px; } .c .ch { display: none; } .c .n { font-size: 12.5px; flex-direction: column; } .c .n small { display: none; }
+    .c .pontos { display: flex; gap: 2px; flex-wrap: wrap; } .c .pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor); }
+    .mes-sem, .mes-grade { gap: 3px; }
+  }
+  @media (min-width: 701px) { .c .pontos { display: none; } }
+
+  /* ---------- AGENDA ---------- */
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .filtros input, .filtros select { width: auto; min-width: 150px; padding: 7px 10px; }
+  .filtros input[type=checkbox] { min-width: 0; width: auto; padding: 0; }
+  .filtros .chk { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; color: var(--texto); font-size: 13.5px; }
+  .filtros input[type=search] { flex: 1; min-width: 180px; border: 1px solid var(--borda-forte); border-radius: 10px; }
+  .grupo-mes { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--marrom); font-weight: 700; }
+
+  /* ---------- DIAS LETIVOS ---------- */
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .cartao { background: var(--papel); border: 1px solid var(--borda); border-radius: 14px; padding: 14px 16px; }
+  .cartao .rot { font-size: 12px; color: var(--suave); font-weight: 600; }
+  .cartao .val { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--marrom); }
+  .cartao .val small { font-size: 14px; color: var(--suave); }
+  .cartao.alerta { border-color: var(--feriado-bd); background: var(--feriado-bg); }
+  .cartao.alerta .val { color: var(--feriado-tx); }
+  .cartao.bom { border-color: var(--letivo-bd); background: var(--letivo-bg); }
+  .cartao.bom .val { color: var(--letivo-tx); }
+  .barra { height: 8px; background: var(--marrom-claro); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .barra span { display: block; height: 100%; background: var(--letivo-tx); opacity: .7; border-radius: 99px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--borda-forte); }
+  .tabela-wrap { overflow-x: auto; }
+  .ok-tx { color: var(--letivo-tx); font-weight: 600; } .ruim-tx { color: var(--feriado-tx); font-weight: 600; }
+
+  /* ---------- ANIVERSARIANTES ---------- */
+  .aniv-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .aniv-mes { border: 1px solid var(--borda); border-radius: 14px; padding: 12px 14px; background: var(--papel); }
+  .aniv-mes.atual { border: 2px solid var(--aniv); }
+  .aniv-mes h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--aniv); }
+  .aniv-mes ul, .aniv-lista { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .aniv-mes li, .aniv-lista li { display: flex; gap: 10px; padding: 3px 0; }
+  .aniv-mes li b, .aniv-lista li b { min-width: 42px; color: var(--suave); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .aniv-lista li.hoje-aniv { color: var(--aniv); font-weight: 700; }
+
+  /* ---------- MODAL ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(60,40,25,.38); display: flex; align-items: flex-start; justify-content: center; padding: 30px 14px; z-index: 60; overflow-y: auto; }
+  .modal-caixa { background: var(--papel); border-radius: 18px; width: 100%; max-width: 620px; box-shadow: 0 20px 60px rgba(60,40,25,.25); }
+  .modal-cab { padding: 16px 20px 12px; border-bottom: 1px solid var(--borda); display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--papel); border-radius: 18px 18px 0 0; z-index: 2; }
+  .modal-cab h2 { margin: 0; font-size: 17px; flex: 1; text-transform: none; }
+  .fechar { border: 0; background: var(--marrom-claro); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+  .modal-corpo { padding: 12px 20px 20px; }
+  .modal-rodape { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .modal-rodape .esq { margin-right: auto; }
+
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--marrom-escuro); color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 14px; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 90vw; }
+  #toast.erro { background: #a3364a; }
+  .carregando { text-align: center; color: var(--suave); padding: 40px; }
+
+  /* ---------- rodapé ---------- */
+  .rodape { background: var(--papel); border-top: 1px solid var(--borda); padding: 18px 0; position: relative; z-index: 1; }
+  .rodape-in { max-width: 1180px; margin: 0 auto; padding: 0 22px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--suave); flex-wrap: wrap; }
+  .rodape-in b { color: var(--texto); font-weight: 600; }
+
+  /* modo incorporado (Painel Gerencial / Mural): ?embed=1 */
+  body.embed header.topo .marca, body.embed .rodape { display: none; }
+  body.embed::before, body.embed::after { display: none; }
+
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    body { background: #fff; font-size: 11px; }
+    body::before, body::after, header.topo nav, .acoes-topo, .rodape, #toast, .modal, .nao-imprime { display: none !important; }
+    header.topo { position: static; border: 0; }
+    main { padding: 0; }
+    .painel { box-shadow: none; border: 0; padding: 0; }
+    .ano-grade { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mini { padding: 5px; break-inside: avoid; }
+    .mini .d { font-size: 9px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <svg class="marca" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="5" y="9" width="38" height="34" rx="8" fill="#fff" stroke="var(--marrom)" stroke-width="2.5"/>
+      <path d="M5 19h38" stroke="var(--marrom)" stroke-width="2.5"/>
+      <rect x="5" y="9" width="38" height="10" rx="6" fill="var(--pontos-1)"/>
+      <path d="M15 5v8M33 5v8" stroke="var(--marrom)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="15" cy="27" r="2.6" fill="var(--pontos-2)"/><circle cx="24" cy="27" r="2.6" fill="var(--pontos-3)"/>
+      <circle cx="33" cy="27" r="2.6" fill="var(--pontos-4)"/><circle cx="15" cy="35" r="2.6" fill="var(--pontos-3)"/>
+      <circle cx="24" cy="35" r="2.6" fill="var(--marcador)"/><circle cx="33" cy="35" r="2.6" fill="var(--pontos-1)"/>
+    </svg>
+    <div class="titulo">
+      <h1>Calendário Escolar <span id="t-ano">2027</span></h1>
+      <small id="t-escola">Rede Estadual de Minas Gerais · Resolução SEE nº 5.328/2026</small>
+    </div>
+    <div class="acoes-topo">
+      <div id="quem" class="quem oculto"><b id="quem-nome"></b><span id="quem-perfil"></span></div>
+      <a id="link-agendamento" class="btn sec oculto" target="_blank" rel="noopener">🗓️ Agendar espaço</a>
+      <button id="btn-novo" class="btn oculto" type="button">＋ Novo evento</button>
+      <button id="btn-tema" class="btn sec icone" type="button" title="Trocar entre versão colorida e neutra" aria-label="Trocar cores">🎨</button>
+      <button id="btn-entrar" class="btn sec" type="button">Entrar (gestão)</button>
+      <button id="btn-sair" class="btn sec oculto" type="button">Sair</button>
+    </div>
+  </div>
+  <nav class="abas" id="abas" aria-label="Seções">
+    <button data-aba="hoje" class="ativa">☀️ Hoje na Escola</button>
+    <button data-aba="ano">📅 Ano</button>
+    <button data-aba="mes">🗒️ Mês</button>
+    <button data-aba="agenda">📌 Compromissos</button>
+    <button data-aba="letivos">🔢 Dias letivos</button>
+    <button data-aba="aniv">🎂 Aniversariantes</button>
+    <button data-aba="config" class="so-gestao oculto">⚙️ Configurações</button>
+  </nav>
+</header>
+
+<main>
+  <div id="aviso-erro" class="aviso-topo oculto"></div>
+
+  <!-- ================= HOJE NA ESCOLA ================= -->
+  <section id="aba-hoje">
+    <div class="painel">
+      <div class="hoje-cab">
+        <div class="hoje-data">
+          <div class="dsem" id="h-dsem"></div>
+          <div class="dnum" id="h-dnum"></div>
+          <div class="dmes" id="h-dmes"></div>
+        </div>
+        <div class="hoje-info">
+          <div class="linha" id="h-status"></div>
+          <div id="h-regressiva" class="contagem-regressiva oculto"></div>
+          <div class="lembrete" id="h-lembrete"></div>
+          <div class="hoje-nav nao-imprime">
+            <button class="btn sec peq" id="h-ant" type="button" aria-label="Dia anterior">‹</button>
+            <button class="btn sec peq" id="h-hoje" type="button">Hoje</button>
+            <button class="btn sec peq" id="h-prox" type="button" aria-label="Próximo dia">›</button>
+            <input type="date" id="h-data" min="2027-01-01" max="2027-12-31" aria-label="Escolher data">
+            <button class="btn sec peq oculto" id="h-inicio" type="button">Ver o 1º dia letivo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grade-hoje">
+      <div class="col">
+        <div class="painel">
+          <h2><span class="emoji">📍</span> Compromissos do dia</h2>
+          <div id="h-dia" class="itens"></div>
+        </div>
+        <div class="painel">
+          <h2><span class="emoji">🗓️</span> Esta semana</h2>
+          <div id="h-semana" class="semana-lista"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="painel">
+          <h2><span class="emoji">🌙</span> <span id="h-mes-tit">Este mês</span></h2>
+          <div id="h-mes"></div>
+        </div>
+        <div class="painel">
+          <h2><span class="emoji">⏳</span> Em andamento e próximos prazos</h2>
+          <div id="h-prazos" class="itens"></div>
+        </div>
+        <div class="painel">
+          <h2><span class="emoji">🎉</span> Próximas datas comemorativas</h2>
+          <div id="h-comem" class="itens"></div>
+        </div>
+        <div class="painel">
+          <h2><span class="emoji">🎂</span> Aniversariantes</h2>
+          <div id="h-aniv"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ANO ================= -->
+  <section id="aba-ano" class="oculto">
+    <div class="painel">
+      <div class="mes-cab">
+        <h2>Calendário escolar 2027</h2>
+        <div class="nav nao-imprime"><button class="btn sec" type="button" onclick="window.print()">🖨️ Imprimir</button></div>
+      </div>
+      <p class="dica" style="margin:-6px 0 14px">Ano letivo de 3/2 a 17/12 · organização anual em 3 trimestres. Clique em um dia para ver os detalhes.</p>
+      <div id="ano-grade" class="ano-grade"></div>
+      <div id="ano-legenda" class="legenda"></div>
+    </div>
+  </section>
+
+  <!-- ================= MÊS ================= -->
+  <section id="aba-mes" class="oculto">
+    <div class="painel">
+      <div class="mes-cab">
+        <h2 id="m-tit"></h2>
+        <div class="nav">
+          <button class="btn sec" id="m-ant" type="button" aria-label="Mês anterior">‹</button>
+          <button class="btn sec" id="m-atual" type="button">Mês atual</button>
+          <button class="btn sec" id="m-prox" type="button" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div id="m-campanhas" class="campanhas"></div>
+      <div class="mes-sem"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+      <div id="m-grade" class="mes-grade" style="margin-top:6px"></div>
+      <div id="m-legenda" class="legenda"></div>
+    </div>
+  </section>
+
+  <!-- ================= COMPROMISSOS ================= -->
+  <section id="aba-agenda" class="oculto">
+    <div class="painel">
+      <div class="mes-cab"><h2>Compromissos e eventos da escola</h2>
+        <button class="btn so-gestao oculto" id="a-novo" type="button">＋ Novo evento</button></div>
+      <div class="filtros">
+        <input type="search" id="a-busca" placeholder="Buscar por título, local ou descrição">
+        <select id="a-tipo"><option value="">Todos os tipos</option></select>
+        <select id="a-mes"><option value="">Todos os meses</option></select>
+        <label class="chk"><input type="checkbox" id="a-passados"> Mostrar passados</label>
+        <label class="chk"><input type="checkbox" id="a-rede"> Incluir datas da rede</label>
+      </div>
+      <div id="a-lista"></div>
+    </div>
+  </section>
+
+  <!-- ================= DIAS LETIVOS ================= -->
+  <section id="aba-letivos" class="oculto">
+    <div id="l-cartoes" class="cartoes"></div>
+    <div class="painel">
+      <h2>Por período</h2>
+      <div class="tabela-wrap"><table id="l-periodos"></table></div>
+    </div>
+    <div class="painel">
+      <h2>Por mês</h2>
+      <div class="tabela-wrap"><table id="l-meses"></table></div>
+    </div>
+    <div class="painel">
+      <h2>Por dia da semana (quadro de correspondência)</h2>
+      <p class="dica" style="margin:-4px 0 10px">A Resolução pede 40 dias de cada dia da semana na organização anual (Art. 3º, parágrafo único). Quando um dia fica abaixo de 40, a escola ajusta no quadro de correspondência do Sistema Calendário Escolar, por exemplo, uma quarta-feira com horário de segunda.</p>
+      <div class="tabela-wrap"><table id="l-semana"></table></div>
+    </div>
+    <div class="painel">
+      <h2>Dias de segunda a sexta sem aula, dentro do ano letivo</h2>
+      <div class="tabela-wrap"><table id="l-sem-aula"></table></div>
+    </div>
+  </section>
+
+  <!-- ================= ANIVERSARIANTES ================= -->
+  <section id="aba-aniv" class="oculto">
+    <div class="painel">
+      <h2><span class="emoji">🎂</span> Aniversariantes do ano</h2>
+      <p class="dica" id="aniv-fonte" style="margin:-6px 0 14px"></p>
+      <div id="aniv-grade" class="aniv-grade"></div>
+    </div>
+  </section>
+
+  <!-- ================= CONFIGURAÇÕES (gestão) ================= -->
+  <section id="aba-config" class="oculto">
+    <div class="painel">
+      <h2>Configurações do calendário</h2>
+      <form id="form-config">
+        <label for="c-escola">Nome da escola (aparece no topo)</label>
+        <input type="text" id="c-escola" maxlength="140" placeholder="Ex.: Escola Estadual ...">
+        <label for="c-aniv">Link da aba "Aniversariantes" publicada (CSV)</label>
+        <input type="url" id="c-aniv" maxlength="600" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv">
+        <p class="dica">Na planilha do Cadastro de Servidores: Arquivo › Compartilhar › Publicar na web › escolha só a aba <b>Aniversariantes</b> e o formato <b>Valores separados por vírgula (.csv)</b>. Cole aqui o link gerado.</p>
+        <label for="c-agend">Link do Agendamento de Espaços (botão no topo)</label>
+        <input type="url" id="c-agend" maxlength="300" placeholder="https://luanadias-dev.github.io/agendamento-espacos/">
+        <div class="modal-rodape" style="justify-content:flex-start"><button class="btn" type="submit">Salvar configurações</button></div>
+        <div id="c-msg"></div>
+      </form>
+    </div>
+    <div class="painel">
+      <h2>Quem pode editar</h2>
+      <p style="margin:0">Cadastram, editam e excluem eventos as contas do Agendamento de Espaços com perfil <b>Administrador</b>, <b>Direção</b>, <b>Vice-direção</b> ou <b>Supervisão</b>. O perfil é definido pelo administrador na aba <i>Usuários</i> do Agendamento. Todos os demais servidores veem o calendário sem precisar entrar.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="rodape-in">
+    <span>Calendário Escolar · <span id="rodape-versao"></span> · datas da rede conforme a Resolução SEE nº 5.328/2026</span>
+    <span>Desenvolvido por <b>Iolux</b> · © 2026 Luana Dias. Todos os direitos reservados.</span>
+  </div>
+</footer>
+
+<!-- ================= MODAIS ================= -->
+<div id="modal-dia" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="md-tit">
+  <div class="modal-caixa">
+    <div class="modal-cab"><h2 id="md-tit"></h2><button class="fechar" data-fechar aria-label="Fechar">×</button></div>
+    <div class="modal-corpo" id="md-corpo"></div>
+  </div>
+</div>
+
+<div id="modal-evento" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="me-tit">
+  <div class="modal-caixa">
+    <div class="modal-cab"><h2 id="me-tit">Novo evento</h2><button class="fechar" data-fechar aria-label="Fechar">×</button></div>
+    <div class="modal-corpo">
+      <form id="form-evento" autocomplete="off">
+        <label for="e-titulo">Título</label>
+        <input type="text" id="e-titulo" maxlength="120" required placeholder="Ex.: Reunião pedagógica geral">
+        <label for="e-tipo">Tipo</label>
+        <select id="e-tipo" required></select>
+        <p class="dica" id="e-tipo-dica"></p>
+        <div class="linha-campos">
+          <div><label for="e-data">Data</label><input type="date" id="e-data" min="2027-01-01" max="2027-12-31" required></div>
+          <div><label for="e-fim">Até <span style="font-weight:400">(se durar mais de um dia)</span></label><input type="date" id="e-fim" min="2027-01-01" max="2027-12-31"></div>
+        </div>
+        <div class="checks" style="margin-top:12px"><label><input type="checkbox" id="e-inteiro" checked> Dia inteiro</label></div>
+        <div class="linha-campos" id="e-horas">
+          <div><label for="e-hi">Início</label><input type="time" id="e-hi"></div>
+          <div><label for="e-hf">Término</label><input type="time" id="e-hf"></div>
+        </div>
+        <label for="e-local">Local <span style="font-weight:400">(opcional)</span></label>
+        <input type="text" id="e-local" maxlength="120" placeholder="Ex.: Anfiteatro">
+        <label>Para quem</label>
+        <div class="checks" id="e-publico"></div>
+        <label for="e-desc">Descrição / pauta <span style="font-weight:400">(opcional)</span></label>
+        <textarea id="e-desc" maxlength="2000"></textarea>
+        <p class="dica">O calendário é visível para todos os servidores. Não coloque dados pessoais de estudantes ou servidores.</p>
+        <div id="e-msg"></div>
+        <div class="modal-rodape">
+          <button class="btn perigo esq oculto" type="button" id="e-excluir">Excluir</button>
+          <button class="btn sec" type="button" data-fechar>Cancelar</button>
+          <button class="btn" type="submit" id="e-salvar">Salvar</button>
+        </div>
+        <p class="dica" id="e-autoria"></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="modal-login" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="ml-tit">
+  <div class="modal-caixa" style="max-width:420px">
+    <div class="modal-cab"><h2 id="ml-tit">Entrar (gestão)</h2><button class="fechar" data-fechar aria-label="Fechar">×</button></div>
+    <div class="modal-corpo">
+      <p class="dica" style="margin-top:0">Use o mesmo e-mail e senha do <b>Agendamento de Espaços</b>. Só é preciso entrar para cadastrar ou editar eventos.</p>
+      <form id="form-login">
+        <label for="l-email">E-mail</label>
+        <input type="email" id="l-email" autocomplete="username" required>
+        <label for="l-senha">Senha</label>
+        <input type="password" id="l-senha" autocomplete="current-password" required>
+        <div id="l-msg"></div>
+        <div class="modal-rodape">
+          <a class="btn sec esq" id="l-esqueci" target="_blank" rel="noopener">Esqueci minha senha</a>
+          <button class="btn" type="submit">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="oculto" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =====================================================================
+   CONFIGURAÇÕES — ajuste aqui
+   ===================================================================== */
+// Mesmo projeto Firebase do Agendamento de Espaços (mesmos logins).
+const firebaseConfig = {
+  apiKey: "AIzaSyCfVWU2z5lIydJe408HpBnCA6bL3_U17VM",
+  authDomain: "agendamento-espacos-42234.firebaseapp.com",
+  projectId: "agendamento-espacos-42234",
+  storageBucket: "agendamento-espacos-42234.firebasestorage.app",
+  messagingSenderId: "162584934040",
+  appId: "1:162584934040:web:d516e681b371bb197142ed"
+};
+
+const CONFIG = {
+  versao: "1.0",
+  ano: 2027,
+  // Perfis do Agendamento que podem editar o calendário (precisa bater com gestaoCalendario() no firestore.rules)
+  perfisGestao: ["admin", "direcao", "vice", "supervisor"],
+  // Endereço padrão do Agendamento de Espaços (pode ser trocado na aba Configurações)
+  linkAgendamento: "https://luanadias-dev.github.io/agendamento-espacos/",
+  // Datas do município que valem para todas as escolas e já entram prontas.
+  // tipo "feriado" ou "recesso" tira o dia da contagem de dias letivos.
+  datasLocais: [
+    { data: "2027-08-31", tipo: "feriado", titulo: "Aniversário de Uberlândia", desc: "Feriado municipal. Prever a reposição deste dia letivo (ex.: sábado letivo)." }
+  ]
+};
+
+const PERFIS = { admin: "Administrador", direcao: "Direção", vice: "Vice-direção", supervisor: "Supervisão", professor: "Professor(a)" };
+
+/* =====================================================================
+   UTILITÁRIOS DE DATA
+   ===================================================================== */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const ymd = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const paraData = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const deData = (dt) => ymd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+const somaDias = (s, n) => { const d = paraData(s); d.setDate(d.getDate() + n); return deData(d); };
+const hojeStr = () => deData(new Date());
+const diaSem = (s) => paraData(s).getDay();
+const diasEntre = (a, b) => Math.round((paraData(b) - paraData(a)) / 86400000);
+function* faixa(a, b) { for (let d = a; d <= b; d = somaDias(d, 1)) yield d; }
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const DIAS_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const dm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+const dataLonga = (s) => { const d = paraData(s); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+const faixaTxt = (a, b) => (!b || a === b ? dm(a) : `${dm(a)} a ${dm(b)}`);
+const A = CONFIG.ano;
+const D = (m, d) => ymd(A, m, d);
+
+/* =====================================================================
+   CALENDÁRIO DA REDE — Resolução SEE nº 5.328/2026 (Art. 4º e 5º)
+   ===================================================================== */
+const RES = "Resolução SEE nº 5.328/2026";
+const ANO_ESCOLAR = [D(2, 1), D(12, 23)];
+const ANO_LETIVO = [D(2, 3), D(12, 17)];
+const TRIMESTRES = [
+  { n: 1, nome: "1º trimestre", ini: D(2, 3), fim: D(5, 12) },
+  { n: 2, nome: "2º trimestre", ini: D(5, 13), fim: D(9, 1) },
+  { n: 3, nome: "3º trimestre", ini: D(9, 2), fim: D(12, 17) }
+];
+const SEMESTRES = [
+  { n: 1, nome: "1º semestre letivo", ini: D(2, 3), fim: D(7, 2) },
+  { n: 2, nome: "2º semestre letivo", ini: D(7, 5), fim: D(12, 17) }
+];
+const FERIADOS = [
+  [D(1, 1), "Confraternização Universal"], [D(3, 26), "Sexta-feira Santa"], [D(4, 21), "Tiradentes"],
+  [D(5, 1), "Dia do Trabalho"], [D(9, 7), "Independência do Brasil"], [D(10, 12), "Nossa Senhora Aparecida"],
+  [D(11, 2), "Finados"], [D(11, 15), "Proclamação da República"], [D(11, 20), "Dia Nacional de Zumbi e da Consciência Negra"],
+  [D(12, 25), "Natal"]
+];
+const RECESSOS = [
+  [D(2, 8), D(2, 10), "Recesso escolar (Carnaval)"], [D(3, 25), D(3, 25), "Recesso escolar (Semana Santa)"],
+  [D(5, 27), D(5, 28), "Recesso escolar (Corpus Christi)"], [D(7, 12), D(7, 23), "Recesso escolar de julho"],
+  [D(9, 6), D(9, 6), "Recesso escolar"], [D(10, 11), D(10, 11), "Recesso escolar"], [D(10, 13), D(10, 15), "Recesso escolar (Dia do Professor)"],
+  [D(11, 1), D(11, 1), "Recesso escolar"], [D(12, 24), D(12, 24), "Recesso escolar"], [D(12, 27), D(12, 31), "Recesso escolar"]
+];
+const ESCOLARES = [[D(2, 1), D(2, 2)], [D(7, 3), D(7, 3)], [D(12, 20), D(12, 23)]];
+const FERIAS = [D(1, 2), D(1, 31)];
+
+// Períodos (janelas) — aparecem como "em andamento" e na agenda
+const PERIODOS_REDE = [
+  { ini: D(5, 6), fim: D(5, 12), tipo: "prazo", titulo: "Conselho de Classe · 1º trimestre", desc: "Organização anual. Informar a SRE as datas com 5 dias úteis de antecedência (Art. 7º, §1º). Em dia letivo, no turno inverso." },
+  { ini: D(8, 26), fim: D(9, 1), tipo: "prazo", titulo: "Conselho de Classe · 2º trimestre", desc: "Organização anual. Informar a SRE com 5 dias úteis de antecedência. Em dia letivo, no turno inverso." },
+  { ini: D(12, 10), fim: D(12, 17), tipo: "prazo", titulo: "Conselho de Classe · 3º trimestre e 2º semestre", desc: "Informar a SRE com 5 dias úteis de antecedência. Em dia letivo, no turno inverso." },
+  { ini: D(6, 28), fim: D(7, 2), tipo: "prazo", titulo: "Conselho de Classe · 1º semestre (organização semestral)", desc: "Informar a SRE com 5 dias úteis de antecedência." },
+  { ini: D(5, 13), fim: D(5, 26), tipo: "reuniao", titulo: "Reunião de pais/responsáveis · 1º trimestre", desc: "Período para a escola marcar a reunião (Art. 4º, XII)." },
+  { ini: D(9, 2), fim: D(9, 17), tipo: "reuniao", titulo: "Reunião de pais/responsáveis · 2º trimestre", desc: "Período para a escola marcar a reunião." },
+  { ini: D(12, 20), fim: D(12, 23), tipo: "reuniao", titulo: "Reunião de pais/responsáveis · 3º trimestre e 2º semestre", desc: "Período para a escola marcar a reunião." },
+  { ini: D(7, 5), fim: D(7, 30), tipo: "reuniao", titulo: "Reunião de pais/responsáveis · 1º semestre (organização semestral)", desc: "Período para a escola marcar a reunião." }
+];
+
+// Art. 5º — datas e períodos de relevância (temas transversais). campanha = o mês todo.
+const ART5 = [
+  [D(3, 8), D(3, 12), "Semana de combate à violência contra a mulher e de valorização de mulheres que fizeram história", "Leis 14.164/2021 e 14.986/2024"],
+  [D(3, 15), D(3, 19), "Semana de preparação e mobilização inicial ENEM 2027 (3º ano EM)", ""],
+  [D(3, 16), null, "Dia Nacional da conscientização sobre as mudanças climáticas", "Lei 12.533/2011"],
+  [D(3, 21), null, "Dia Internacional contra a discriminação racial · Dia Nacional das tradições das raízes de matrizes africanas", "Lei 14.519/2023"],
+  [D(3, 21), null, "Dia Internacional da Síndrome de Down", "Lei 14.306/2022"],
+  [D(4, 2), null, "Dia Nacional de conscientização sobre o Autismo", "Lei 13.652/2018"],
+  [D(4, 5), D(4, 9), "Semana da Campanha de Emissão e Regularização do CPF (Ensino Médio)", ""],
+  [D(4, 7), null, "Dia Nacional de Combate ao bullying e à violência na escola", "Lei 13.277/2016"],
+  [D(4, 8), null, "Dia Nacional do Sistema Braille", "Lei 12.266/2010"],
+  [D(4, 19), null, "Dia dos Povos Indígenas", "Lei 14.402/2022"],
+  [D(4, 19), D(4, 23), "Semana dos Direitos Humanos", "Lei Estadual 11.035/1993"],
+  [D(5, 13), null, "Dia Nacional de Denúncia contra o Racismo", ""],
+  [D(5, 17), null, "Dia Estadual contra a homofobia", "Lei Estadual 16.636/2007"],
+  [D(5, 17), D(5, 21), "Semana de conscientização sobre o uso adequado das novas tecnologias", "Lei Estadual 20.629/2013"],
+  [D(5, 18), null, "Dia Nacional de combate ao abuso e à exploração sexual de crianças e adolescentes", "Lei 9.970/2000"],
+  [D(5, 24), D(5, 25), "Mobilização para as inscrições do ENEM 2027", ""],
+  [D(5, 26), null, "Dia Nacional do Censo Escolar (data de referência)", "Portaria MEC 264/2007"],
+  [D(5, 31), D(6, 5), "Semana Nacional do Meio Ambiente · Dia Mundial do Meio Ambiente (5/6)", "Decreto 86.028/1981"],
+  [D(6, 7), D(6, 11), "Semana de regularização das confirmações de inscrição no ENEM (3º ano EM)", ""],
+  [D(6, 12), null, "Dia Nacional de combate ao trabalho infantil", "Lei 11.542/2007"],
+  [D(6, 18), null, "Dia Nacional do Orgulho Autista", "Lei 15.365/2026"],
+  [D(6, 19), D(6, 26), "Semana Estadual de Políticas sobre Drogas", "Lei Estadual 25.300/2025"],
+  [D(7, 3), null, "Dia Nacional de combate à discriminação racial", "Lei 1.390/1951 (Lei Afonso Arinos)"],
+  [D(7, 8), null, "Dia Nacional da Ciência e do Pesquisador Científico", "Leis 10.221/2001 e 11.807/2008"],
+  [D(8, 1), D(8, 31), "Agosto Lilás: enfrentamento à violência contra a mulher", "Lei 14.448/2022", "campanha"],
+  [D(8, 9), D(8, 13), "Mobilização dos estudantes infrequentes inscritos no ENEM 2027", ""],
+  [D(8, 11), null, "Dia D da Busca Ativa Escolar", "Resolução SEE 5.080/2024"],
+  [D(8, 12), D(8, 18), "Semana Estadual das Juventudes", "Lei Estadual 22.413/2016"],
+  [D(8, 21), D(8, 28), "Semana Nacional da Pessoa com Deficiência Intelectual e Múltipla", "Lei 13.585/2017"],
+  [D(9, 1), D(9, 30), "Setembro Amarelo: prevenção do suicídio e da automutilação", "Lei 15.199/2025", "campanha"],
+  [D(9, 1), D(9, 30), "Setembro: visibilidade da comunidade surda e da Libras", "Lei 11.796/2008", "campanha"],
+  [D(9, 10), null, "Dia Nacional de Prevenção do Suicídio", "Setembro Amarelo"],
+  [D(9, 13), D(9, 17), "Levantamento de transporte e alimentação para o ENEM 2027", ""],
+  [D(9, 17), null, "Dia Nacional de Prevenção da Automutilação", "Setembro Amarelo"],
+  [D(9, 18), D(9, 25), "Semana Nacional do Trânsito", "Lei 9.503/1997"],
+  [D(9, 21), null, "Dia Nacional de Luta da Pessoa com Deficiência", "Lei 11.133/2005"],
+  [D(9, 23), null, "Dia Internacional das Línguas de Sinais", ""],
+  [D(9, 26), null, "Dia Nacional do Surdo", "Lei 11.796/2008"],
+  [D(9, 30), null, "Dia do Tradutor", ""],
+  [D(10, 4), D(10, 8), "Acolhimento socioemocional do 3º ano EM para o ENEM", ""],
+  [D(10, 4), D(10, 8), "Semana Cultural Interescolar", "Lei 14.988/2024"],
+  [D(10, 10), null, "Dia Nacional de Segurança e de Saúde nas Escolas", "Lei 12.645/2012"],
+  [D(11, 3), D(11, 5), "Mobilização para os dias de prova do ENEM 2027", ""],
+  [D(11, 16), D(11, 19), "Semana de Educação para a Vida", "Lei 11.988/2009"]
+];
+
+// Outras datas comemorativas (calendário escolar usual)
+const COMEMORATIVAS = [
+  [D(2, 11), "Dia Internacional das Mulheres e Meninas na Ciência"], [D(3, 8), "Dia Internacional da Mulher"],
+  [D(3, 12), "Dia do Bibliotecário"], [D(3, 14), "Dia Nacional da Poesia"], [D(3, 15), "Dia Mundial dos Direitos do Consumidor"],
+  [D(3, 22), "Dia Mundial da Água"], [D(3, 27), "Dia do Circo"], [D(4, 7), "Dia Mundial da Saúde"],
+  [D(4, 18), "Dia Nacional do Livro Infantil"], [D(4, 22), "Dia da Terra · Chegada dos portugueses ao Brasil"],
+  [D(4, 23), "Dia Mundial do Livro"], [D(4, 28), "Dia da Educação"], [D(5, 5), "Dia Mundial da Língua Portuguesa"],
+  [D(5, 9), "Dia das Mães"], [D(5, 15), "Dia Internacional da Família"], [D(5, 20), "Dia do Pedagogo"],
+  [D(6, 24), "Dia de São João"], [D(7, 13), "Aniversário do ECA (Estatuto da Criança e do Adolescente)"],
+  [D(7, 20), "Dia do Amigo"], [D(7, 25), "Dia Nacional do Escritor"], [D(8, 8), "Dia dos Pais"],
+  [D(8, 11), "Dia do Estudante"], [D(8, 22), "Dia do Folclore"], [D(8, 25), "Dia do Soldado"],
+  [D(8, 27), "Dia do Psicólogo"], [D(9, 8), "Dia Internacional da Alfabetização"], [D(9, 21), "Dia da Árvore"],
+  [D(9, 22), "Dia Mundial sem Carro"], [D(9, 30), "Dia da Secretária"], [D(10, 1), "Dia Internacional da Pessoa Idosa"],
+  [D(10, 4), "Dia Mundial dos Animais"], [D(10, 12), "Dia das Crianças"], [D(10, 15), "Dia do Professor"],
+  [D(10, 28), "Dia do Servidor Público"], [D(10, 29), "Dia Nacional do Livro"], [D(11, 5), "Dia Nacional da Cultura e da Ciência"],
+  [D(11, 12), "Dia do Diretor de Escola"], [D(11, 14), "Dia Nacional da Alfabetização"], [D(11, 19), "Dia da Bandeira"],
+  [D(12, 1), "Dia Mundial de Luta contra a Aids"], [D(12, 3), "Dia Internacional da Pessoa com Deficiência"],
+  [D(12, 10), "Dia Internacional dos Direitos Humanos"]
+];
+
+/* ---------- Tipos de evento cadastrados pela gestão ---------- */
+// efeito: "nao-letivo" tira o dia da contagem; "letivo" acrescenta (sábado letivo / reposição); "escolar" vira dia escolar
+const TIPOS = {
+  evento:       { nome: "Evento / atividade",        cor: "--ev-evento" },
+  reuniao:      { nome: "Reunião",                   cor: "--ev-reuniao" },
+  formacao:     { nome: "Formação / planejamento",   cor: "--ev-formacao" },
+  avaliacao:    { nome: "Avaliação",                 cor: "--ev-avaliacao" },
+  prazo:        { nome: "Prazo / entrega",           cor: "--ev-prazo" },
+  comemorativa: { nome: "Data comemorativa / projeto", cor: "--ev-comemorativa" },
+  feriado:      { nome: "Feriado municipal",         cor: "--ev-feriado", efeito: "nao-letivo", dica: "Tira o dia da contagem de dias letivos." },
+  recesso:      { nome: "Recesso / ponto facultativo", cor: "--ev-recesso", efeito: "nao-letivo", dica: "Tira o dia da contagem de dias letivos." },
+  escolar:      { nome: "Dia escolar (sem aula)",    cor: "--ev-escolar", efeito: "escolar", dica: "Dia de planejamento, formação ou avaliação institucional, sem aula (Art. 6º). Tira o dia da contagem de dias letivos." },
+  sabado:       { nome: "Sábado letivo / reposição", cor: "--ev-sabado", efeito: "letivo", dica: "Conta como dia letivo (Art. 11, §2º e Art. 13)." }
+};
+const PUBLICOS = ["Todos os servidores", "Professores", "Especialistas / supervisão", "Administrativo / secretaria", "ASB / cantina", "Estudantes", "Famílias"];
+const cor = (tipo) => `var(${TIPOS[tipo]?.cor || "--suave"})`;
+
+const STATUS = {
+  letivo:  { nome: "Dia letivo", cls: "st-letivo" },
+  feriado: { nome: "Feriado", cls: "st-feriado" },
+  recesso: { nome: "Recesso escolar", cls: "st-recesso" },
+  ferias:  { nome: "Férias escolares", cls: "st-ferias" },
+  escolar: { nome: "Dia escolar (sem aula)", cls: "st-escolar" },
+  sabado:  { nome: "Sábado letivo / reposição", cls: "st-sabado" },
+  fds:     { nome: "Fim de semana", cls: "st-fds" },
+  fora:    { nome: "Fora do ano escolar", cls: "st-fora" }
+};
+
+/* ---------- Lembretes do dia ---------- */
+const DICAS = [
+  "Confira os registros de frequência do dia e acione a busca ativa para os estudantes com faltas seguidas.",
+  "Reserve um tempo para observar uma aula e dar devolutiva ao professor ainda nesta semana.",
+  "Atualize os registros de atendimento a famílias: data, assunto e encaminhamentos.",
+  "Verifique se os planejamentos da semana foram entregues e se estão alinhados ao Currículo Referência de Minas Gerais.",
+  "Revise com os professores de apoio as adaptações curriculares dos estudantes público da Educação Especial.",
+  "Confira o lançamento de notas e frequência no diário escolar digital.",
+  "Separe 15 minutos para organizar a pauta da próxima reunião pedagógica.",
+  "Passe pelos corredores no intervalo: a presença da gestão previne conflitos.",
+  "Retorne os contatos de famílias pendentes. Um retorno rápido fortalece a parceria com a escola.",
+  "Confira se os eventos da semana estão no calendário e se todos foram avisados.",
+  "Olhe os dados de aprendizagem da última avaliação e escolha uma turma para acompanhar de perto.",
+  "Verifique os estudantes com baixo rendimento e combine estratégias de recomposição com os professores.",
+  "Organize os registros dos projetos e temas transversais do mês (Art. 5º da Resolução).",
+  "Confira se há atestados ou justificativas de faltas a registrar.",
+  "Reconheça publicamente uma boa prática de um professor nesta semana.",
+  "Revise as ocorrências disciplinares da semana e veja se há padrões por turma ou horário.",
+  "Planeje com antecedência a substituição de professores ausentes.",
+  "Atualize o mural da sala dos professores com os avisos da semana.",
+  "Verifique o andamento do Projeto Político-Pedagógico: o que foi feito e o que falta.",
+  "Agende o Colegiado Escolar e registre as decisões em ata (Art. 9º).",
+  "Antes do Conselho de Classe, peça aos professores a lista de estudantes que precisam de atenção.",
+  "Confira se os estudantes do 3º ano do Ensino Médio estão acompanhando as etapas do ENEM.",
+  "Reveja a rotina de entrada e saída: segurança e acolhimento começam no portão.",
+  "Faça uma pausa. Uma gestão que se cuida cuida melhor da escola. 💛",
+  "Conferir a agenda de amanhã hoje evita correria. Veja o que está marcado.",
+  "Confira se os espaços para os eventos da semana já estão reservados no Agendamento.",
+  "Registre as reuniões com professores: pauta, combinados e prazos.",
+  "Escolha um estudante infrequente e faça contato com a família hoje.",
+  "Acompanhe a entrega das atividades de recuperação e reforço.",
+  "Revise a comunicação com as famílias: avisos claros e com antecedência."
+];
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const S = {
+  user: null, perfil: null, gestao: false,
+  eventos: [], config: {}, aniv: new Map(), anivErro: "", anivCarregado: false,
+  aba: "hoje", dataSel: null, mesSel: null,
+  base: new Map(), dias: new Map(), letivos: [], editando: null, eventosOk: false
+};
+
+/* =====================================================================
+   FIREBASE
+   ===================================================================== */
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = "pt-BR";
+const db = getFirestore(app);
+
+/* =====================================================================
+   MONTAGEM DOS DADOS
+   ===================================================================== */
+function addBase(data, item) {
+  if (!S.base.has(data)) S.base.set(data, []);
+  S.base.get(data).push(item);
+}
+function montarBase() {
+  S.base = new Map();
+  FERIADOS.forEach(([d, t]) => addBase(d, { tipo: "feriado", titulo: t, rede: true, desc: "Feriado nacional" }));
+  RECESSOS.forEach(([a, b, t]) => { for (const d of faixa(a, b)) if (!FERIADOS.some((f) => f[0] === d)) addBase(d, { tipo: "recesso", titulo: t, rede: true }); });
+  ESCOLARES.forEach(([a, b]) => { for (const d of faixa(a, b)) addBase(d, { tipo: "escolar", titulo: "Dia escolar", rede: true, desc: "Planejamento, formação e avaliação institucional, com toda a equipe (Art. 6º)." }); });
+  for (const d of faixa(...FERIAS)) addBase(d, { tipo: "ferias", titulo: "Férias escolares", rede: true });
+  CONFIG.datasLocais.forEach((x) => addBase(x.data, { tipo: x.tipo, titulo: x.titulo, desc: x.desc, local: true }));
+  // marcos
+  addBase(ANO_LETIVO[0], { tipo: "marco", titulo: "Início do ano letivo e do 1º trimestre", rede: true });
+  addBase(D(5, 13), { tipo: "marco", titulo: "Início do 2º trimestre", rede: true });
+  addBase(D(9, 2), { tipo: "marco", titulo: "Início do 3º trimestre", rede: true });
+  addBase(D(7, 5), { tipo: "marco", titulo: "Início do 2º semestre letivo (organização semestral)", rede: true });
+  addBase(ANO_LETIVO[1], { tipo: "marco", titulo: "Término do ano letivo", rede: true });
+  ART5.forEach(([a, b, t, lei, camp]) => {
+    if (camp) return; // campanhas do mês aparecem no topo do mês
+    for (const d of faixa(a, b || a)) addBase(d, { tipo: "art5", titulo: t, desc: lei ? `${lei} · Art. 5º da ${RES}` : `Art. 5º da ${RES}`, rede: true, faixa: b ? faixaTxt(a, b) : "" });
+  });
+  COMEMORATIVAS.forEach(([d, t]) => addBase(d, { tipo: "comem", titulo: t, rede: true }));
+}
+
+function eventosDoDia(d) {
+  return S.eventos.filter((e) => e.data <= d && (e.dataFim || e.data) >= d);
+}
+
+/** Situação do dia: base da rede + datas locais + eventos da gestão que mudam o dia letivo. */
+function situacao(d) {
+  const ano = Number(d.slice(0, 4));
+  if (ano !== A) return { st: "fora" };
+  const ev = eventosDoDia(d);
+  const evNao = ev.find((e) => TIPOS[e.tipo]?.efeito === "nao-letivo");
+  const evEsc = ev.find((e) => TIPOS[e.tipo]?.efeito === "escolar");
+  const evLet = ev.find((e) => TIPOS[e.tipo]?.efeito === "letivo");
+  const base = S.base.get(d) || [];
+  const b = (t) => base.find((x) => x.tipo === t);
+  const dentro = d >= ANO_LETIVO[0] && d <= ANO_LETIVO[1];
+  if (evNao) return { st: evNao.tipo === "feriado" ? "feriado" : "recesso", motivo: evNao.titulo };
+  if (evEsc) return { st: "escolar", motivo: evEsc.titulo };
+  if (b("feriado")) return { st: "feriado", motivo: b("feriado").titulo };
+  if (evLet && dentro) return { st: diaSem(d) === 6 || diaSem(d) === 0 ? "sabado" : "letivo", motivo: evLet.titulo, reposicao: true };
+  if (b("recesso")) return { st: "recesso", motivo: b("recesso").titulo };
+  if (b("ferias")) return { st: "ferias", motivo: "Férias escolares" };
+  if (b("escolar")) return { st: "escolar", motivo: "Dia escolar" };
+  if (diaSem(d) === 0 || diaSem(d) === 6) return { st: "fds" };
+  if (!dentro) return { st: d >= ANO_ESCOLAR[0] && d <= ANO_ESCOLAR[1] ? "escolar" : "fora" };
+  return { st: "letivo" };
+}
+const ehLetivo = (st) => st === "letivo" || st === "sabado";
+
+function recalcular() {
+  S.dias = new Map();
+  S.letivos = [];
+  for (const d of faixa(D(1, 1), D(12, 31))) {
+    const s = situacao(d);
+    S.dias.set(d, s);
+    if (ehLetivo(s.st)) S.letivos.push(d);
+  }
+  S.numLetivo = new Map(S.letivos.map((d, i) => [d, i + 1]));
+}
+const sit = (d) => S.dias.get(d) || situacao(d);
+const trimestreDe = (d) => TRIMESTRES.find((t) => d >= t.ini && d <= t.fim);
+const contaLetivos = (a, b) => S.letivos.filter((d) => d >= a && d <= b).length;
+
+/** Todos os itens de um dia, na ordem de exibição. */
+function itensDoDia(d) {
+  const lista = [];
+  eventosDoDia(d).forEach((e) => lista.push({ ...e, ev: true }));
+  (S.base.get(d) || []).forEach((x) => { if (x.tipo !== "ferias") lista.push(x); });
+  const ordem = (x) => x.ev ? (x.diaInteiro === false && x.horaInicio ? 1 : 0) : ({ feriado: -2, recesso: -1, escolar: -1, marco: 2, art5: 3, comem: 4 }[x.tipo] ?? 5);
+  return lista.sort((a, b) => ordem(a) - ordem(b) || String(a.horaInicio || "").localeCompare(String(b.horaInicio || "")));
+}
+const corItem = (x) => x.ev ? cor(x.tipo)
+  : ({ feriado: "var(--ev-feriado)", recesso: "var(--ev-recesso)", escolar: "var(--ev-escolar)", marco: "var(--marrom)", art5: "var(--ev-comemorativa)", comem: "var(--marcador)" }[x.tipo] || "var(--suave)");
+const tagItem = (x) => x.ev ? (TIPOS[x.tipo]?.nome || "Evento")
+  : x.local ? "Feriado municipal" : ({ feriado: "Feriado nacional", recesso: "Recesso da rede", escolar: "Dia escolar", marco: "Calendário da rede", art5: "Tema transversal", comem: "Data comemorativa" }[x.tipo] || "");
+const temEventoOuData = (d) => itensDoDia(d).some((x) => x.ev || x.tipo === "art5" || x.tipo === "comem" || x.tipo === "marco" || x.local);
+
+function periodosAtivos(d) {
+  const p = PERIODOS_REDE.filter((x) => d >= x.ini && d <= x.fim).map((x) => ({ ...x, rede: true }));
+  S.eventos.filter((e) => e.dataFim && e.dataFim !== e.data && e.data <= d && e.dataFim >= d)
+    .forEach((e) => p.push({ ini: e.data, fim: e.dataFim, tipo: e.tipo, titulo: e.titulo, desc: e.local || "", ev: true, id: e.id }));
+  return p;
+}
+
+/* =====================================================================
+   ANIVERSARIANTES (aba publicada da planilha do Cadastro de Servidores)
+   ===================================================================== */
+function lerCsv(txt) {
+  const linhas = []; let campo = "", linha = [], aspas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (aspas) { if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else aspas = false; } else campo += c; }
+    else if (c === '"') aspas = true;
+    else if (c === ",") { linha.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && txt[i + 1] === "\n") i++; linha.push(campo); linhas.push(linha); linha = []; campo = ""; }
+    else campo += c;
+  }
+  if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
+  return linhas;
+}
+async function carregarAniversariantes() {
+  const url = (S.config.urlAniversariantes || "").trim();
+  S.aniv = new Map(); S.anivErro = ""; S.anivCarregado = false;
+  if (!url) { S.anivErro = "sem-link"; renderTudo(); return; }
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const linhas = lerCsv(await r.text());
+    linhas.slice(1).forEach((l) => {
+      const nome = (l[0] || "").trim();
+      const m = String(l[1] || "").match(/(\d{1,2})\/(\d{1,2})/);
+      if (!nome || !m) return;
+      const chave = `${pad(m[2])}-${pad(m[1])}`;
+      if (!S.aniv.has(chave)) S.aniv.set(chave, []);
+      S.aniv.get(chave).push(nome);
+    });
+    S.anivCarregado = true;
+  } catch (e) {
+    console.warn("Aniversariantes:", e);
+    S.anivErro = "falha";
+  }
+  renderTudo();
+}
+const anivDe = (d) => S.aniv.get(d.slice(5)) || [];
+
+/* =====================================================================
+   TEMA, ABAS, AVISOS
+   ===================================================================== */
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+function aplicarTema(t) { document.documentElement.dataset.tema = t === "neutro" ? "neutro" : ""; }
+aplicarTema(ler("cal-tema"));
+$("#btn-tema").onclick = () => {
+  const novo = document.documentElement.dataset.tema === "neutro" ? "" : "neutro";
+  aplicarTema(novo); guardar("cal-tema", novo);
+  toast(novo ? "Versão neutra" : "Versão colorida");
+};
+
+let toastTimer;
+function toast(txt, tipo = "") {
+  const t = $("#toast"); t.textContent = txt; t.className = tipo;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("oculto"), 3200);
+}
+function mensagem(el, txt, tipo = "erro") { el.innerHTML = txt ? `<div class="msg ${tipo}">${esc(txt)}</div>` : ""; }
+
+function irPara(aba) {
+  if (aba === "config" && !S.gestao) aba = "hoje";
+  S.aba = aba;
+  $$("#abas button").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === aba));
+  $$("main > section").forEach((s) => s.classList.toggle("oculto", s.id !== "aba-" + aba));
+  renderAba();
+}
+$("#abas").onclick = (e) => { const b = e.target.closest("button[data-aba]"); if (b) irPara(b.dataset.aba); };
+
+function abrirModal(id) { $(id).classList.remove("oculto"); document.body.style.overflow = "hidden"; }
+function fecharModal(m) { m.classList.add("oculto"); if (!$$(".modal:not(.oculto)").length) document.body.style.overflow = ""; }
+$$(".modal").forEach((m) => {
+  m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-fechar]")) fecharModal(m); });
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".modal:not(.oculto)").forEach(fecharModal); });
+
+/* =====================================================================
+   RENDER: componentes
+   ===================================================================== */
+function seloSituacao(d) {
+  const s = sit(d);
+  const n = S.numLetivo.get(d);
+  let txt = STATUS[s.st].nome;
+  if (ehLetivo(s.st) && n) txt += ` nº ${n} de ${S.letivos.length}`;
+  return `<span class="selo ${STATUS[s.st].cls}">${esc(txt)}</span>`;
+}
+function itemHtml(x, d, opcoes = {}) {
+  const hora = x.ev ? (x.diaInteiro === false && x.horaInicio ? `${x.horaInicio}${x.horaFim ? "–" + x.horaFim : ""}` : "Dia todo") : "";
+  const sub = [];
+  if (x.ev) {
+    if (x.dataFim && x.dataFim !== x.data) sub.push(faixaTxt(x.data, x.dataFim));
+    if (x.local) sub.push("📍 " + x.local);
+    if (x.publico?.length) sub.push(x.publico.join(", "));
+  } else {
+    if (x.faixa) sub.push(x.faixa);
+    if (x.desc) sub.push(x.desc);
+  }
+  const editar = x.ev && S.gestao ? `<div class="acoes"><button class="btn sec peq" data-editar="${esc(x.id)}" type="button">Editar</button></div>` : "";
+  return `<div class="it${opcoes.clicavel ? " clicavel" : ""}" style="--cor:${corItem(x)}" ${opcoes.clicavel ? `data-dia="${d}"` : ""}>
+    ${x.ev ? `<div class="hora">${esc(hora)}</div>` : ""}
+    <div class="corpo"><span class="tag">${esc(tagItem(x))}</span><b>${esc(x.titulo)}</b>
+      ${sub.length ? `<small>${esc(sub.join(" · "))}</small>` : ""}
+      ${x.ev && x.descricao && opcoes.completo ? `<p>${esc(x.descricao)}</p>` : ""}</div>${editar}</div>`;
+}
+
+function miniMes(ano, mes, opc = {}) {
+  const prim = new Date(ano, mes, 1).getDay();
+  const ult = new Date(ano, mes + 1, 0).getDate();
+  const hj = hojeStr();
+  let h = "";
+  for (let i = 0; i < prim; i++) h += `<span class="d vz"></span>`;
+  for (let dia = 1; dia <= ult; dia++) {
+    const d = ymd(ano, mes + 1, dia);
+    const s = sit(d);
+    const cls = ["d", STATUS[s.st].cls];
+    if (d === hj) cls.push("hj");
+    if (temEventoOuData(d)) cls.push("ev");
+    if (anivDe(d).length) cls.push("an");
+    if (opc.sel === d) cls.push("hj");
+    const t = [dm(d), STATUS[s.st].nome, s.motivo].filter(Boolean).join(" · ");
+    h += `<button type="button" class="${cls.join(" ")}" data-dia="${d}" title="${esc(t)}">${dia}</button>`;
+  }
+  const qtd = S.letivos.filter((d) => d.slice(5, 7) === pad(mes + 1)).length;
+  return `<div class="mini">${opc.titulo === false ? "" : `<h4>${MESES[mes]}<small>${qtd ? qtd + " letivos" : ""}</small></h4>`}
+    <div class="sem">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span>${x}</span>`).join("")}</div>
+    <div class="dias">${h}</div></div>`;
+}
+function legenda() {
+  const st = ["letivo", "feriado", "recesso", "ferias", "escolar", "sabado"];
+  return st.map((k) => `<span><i class="${STATUS[k].cls}" style="background:var(--${k}-bg)"></i>${STATUS[k].nome}</span>`).join("")
+    + `<span><i class="pt" style="background:var(--marcador)"></i>Evento ou data comemorativa</span>`
+    + `<span><i class="pt" style="background:var(--aniv)"></i>Aniversariante</span>`;
+}
+
+/* =====================================================================
+   RENDER: HOJE NA ESCOLA
+   ===================================================================== */
+function lembretesDoDia(d) {
+  const r = [];
+  const s = sit(d);
+  // contexto do calendário
+  PERIODOS_REDE.filter((p) => p.tipo === "prazo").forEach((p) => {
+    const falta = diasEntre(d, p.ini);
+    if (falta > 0 && falta <= 12) r.push(`<b>${esc(p.titulo)}</b> começa em ${falta} dia(s) (${faixaTxt(p.ini, p.fim)}). Informe as datas à SRE com 5 dias úteis de antecedência.`);
+    else if (d >= p.ini && d <= p.fim) r.push(`Estamos no período do <b>${esc(p.titulo)}</b> (${faixaTxt(p.ini, p.fim)}).`);
+  });
+  TRIMESTRES.forEach((t) => {
+    const falta = diasEntre(d, t.fim);
+    if (falta >= 0 && falta <= 7) r.push(`Faltam ${falta} dia(s) para o fim do <b>${t.nome}</b>. Confira os lançamentos de notas e frequência.`);
+  });
+  const sab = S.letivos.length < 200;
+  if (sab && d >= D(8, 1) && d <= ANO_LETIVO[1] && diaSem(d) === 1) r.push(`O calendário está com <b>${S.letivos.length} dias letivos</b>. Programe a reposição para chegar a 200.`);
+  if (s.st === "escolar") r.push("Hoje é <b>dia escolar</b>: participação de toda a equipe. Registre a frequência dos servidores.");
+  const amanha = itensDoDia(somaDias(d, 1)).filter((x) => x.ev);
+  if (amanha.length) r.push(`Amanhã: <b>${esc(amanha.map((x) => x.titulo).join(", "))}</b>.`);
+  if (r.length) return r[0];
+  const idx = (Number(d.slice(5, 7)) * 31 + Number(d.slice(8, 10))) % DICAS.length;
+  return esc(DICAS[idx]);
+}
+
+function renderHoje() {
+  const hj = hojeStr();
+  const d = S.dataSel || (hj.startsWith(String(A)) ? hj : hj);
+  const dt = paraData(d);
+  $("#h-dsem").textContent = DIAS[dt.getDay()];
+  $("#h-dnum").textContent = dt.getDate();
+  $("#h-dmes").textContent = `${MESES[dt.getMonth()]} ${dt.getFullYear()}`;
+  $("#h-data").value = d.startsWith(String(A)) ? d : "";
+  const s = sit(d);
+  const tri = trimestreDe(d);
+  const selos = [seloSituacao(d)];
+  if (tri) selos.push(`<span class="selo st-fds">${tri.nome}</span>`);
+  if (s.motivo) selos.push(`<span class="selo st-fds">${esc(s.motivo)}</span>`);
+  $("#h-status").innerHTML = selos.join("");
+  // contagem regressiva quando a data está antes do ano letivo
+  const antes = d < ANO_LETIVO[0];
+  $("#h-regressiva").classList.toggle("oculto", !antes);
+  $("#h-inicio").classList.toggle("oculto", !antes);
+  if (antes) {
+    const f = diasEntre(d, ANO_LETIVO[0]);
+    $("#h-regressiva").innerHTML = `Faltam <b>${f}</b> dias para o início do ano letivo de ${A} (quarta-feira, 3 de fevereiro). Os dias escolares de planejamento são 1º e 2 de fevereiro.`;
+  }
+  $("#h-lembrete").innerHTML = `💡 ${lembretesDoDia(d)}`;
+
+  // dia
+  const itens = itensDoDia(d);
+  const aniv = anivDe(d);
+  let h = itens.map((x) => itemHtml(x, d, { completo: true })).join("");
+  if (aniv.length) h += `<div class="it" style="--cor:var(--aniv)"><div class="corpo"><span class="tag">Aniversário</span><b>🎂 ${esc(aniv.join(", "))}</b></div></div>`;
+  if (!h) h = `<p class="vazio">Nada marcado para este dia.</p>`;
+  if (S.gestao) h += `<div><button class="btn sec peq" type="button" data-novo="${d}">＋ Evento neste dia</button></div>`;
+  $("#h-dia").innerHTML = h;
+
+  // semana (domingo a sábado)
+  const ini = somaDias(d, -diaSem(d));
+  let sem = "";
+  for (let i = 0; i < 7; i++) {
+    const x = somaDias(ini, i);
+    const its = itensDoDia(x).filter((y) => y.tipo !== "comem" || y.ev).slice(0, 4);
+    const an = anivDe(x);
+    const st = sit(x);
+    const li = its.map((y) => `<li style="--cor:${corItem(y)}">${esc(y.ev && y.diaInteiro === false && y.horaInicio ? y.horaInicio + " " : "")}${esc(y.titulo)}</li>`).join("")
+      + (an.length ? `<li style="--cor:var(--aniv)">🎂 ${esc(an.join(", "))}</li>` : "");
+    sem += `<button type="button" class="sem-dia ${x === d ? "sel" : ""}" data-sel="${x}">
+      <div class="sd">${DIAS_CURTO[diaSem(x)]}<b>${Number(x.slice(8))}</b></div>
+      <div><span class="selo ${STATUS[st.st].cls}" style="font-size:10.5px;padding:1px 7px">${esc(STATUS[st.st].nome)}</span>
+      <ul>${li || `<li style="--cor:var(--borda-forte);color:var(--suave)">Sem compromissos</li>`}</ul></div></button>`;
+  }
+  $("#h-semana").innerHTML = sem;
+
+  // mês
+  const m = dt.getMonth(), y = dt.getFullYear();
+  $("#h-mes-tit").textContent = `${MESES[m][0].toUpperCase() + MESES[m].slice(1)} ${y}`;
+  if (y === A) {
+    const ev = S.eventos.filter((e) => e.data.slice(5, 7) === pad(m + 1) || (e.dataFim || "").slice(5, 7) === pad(m + 1)).length;
+    const camp = ART5.filter((x) => x[4] && x[0].slice(5, 7) === pad(m + 1)).map((x) => x[2]);
+    $("#h-mes").innerHTML = miniMes(y, m, { titulo: false, sel: d })
+      + `<p class="dica" style="margin-top:8px">${S.letivos.filter((x) => x.slice(5, 7) === pad(m + 1)).length} dias letivos · ${ev} evento(s) da escola</p>`
+      + (camp.length ? `<div class="campanhas" style="margin:8px 0 0">${camp.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "");
+  } else $("#h-mes").innerHTML = `<p class="vazio">O calendário cobre o ano de ${A}.</p>`;
+
+  // em andamento e próximos prazos
+  const at = periodosAtivos(d);
+  const prox = [];
+  PERIODOS_REDE.filter((p) => p.ini > d).forEach((p) => prox.push({ ...p, rede: true }));
+  S.eventos.filter((e) => e.data > d && ["prazo", "reuniao", "avaliacao", "formacao", "escolar", "sabado"].includes(e.tipo))
+    .forEach((e) => prox.push({ ini: e.data, fim: e.dataFim || e.data, tipo: e.tipo, titulo: e.titulo, ev: true, id: e.id }));
+  prox.sort((a, b) => a.ini.localeCompare(b.ini));
+  let ph = at.map((p) => `<div class="it clicavel" style="--cor:${p.ev ? cor(p.tipo) : "var(--ev-prazo)"}" data-dia="${p.ini}"><div class="corpo"><span class="tag">Em andamento · ${faixaTxt(p.ini, p.fim)}</span><b>${esc(p.titulo)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ""}</div></div>`).join("");
+  ph += prox.slice(0, Math.max(2, 5 - at.length)).map((p) => `<div class="it clicavel" style="--cor:${p.ev ? cor(p.tipo) : "var(--ev-reuniao)"}" data-dia="${p.ini}"><div class="corpo"><span class="tag">em ${diasEntre(d, p.ini)} dia(s) · ${faixaTxt(p.ini, p.fim)}</span><b>${esc(p.titulo)}</b></div></div>`).join("");
+  $("#h-prazos").innerHTML = ph || `<p class="vazio">Nenhum prazo próximo.</p>`;
+
+  // comemorativas
+  const com = [];
+  for (const x of faixa(d, somaDias(d, 45))) {
+    (S.base.get(x) || []).filter((y) => (y.tipo === "comem" || y.tipo === "art5") && (!y.faixa || y.faixa.startsWith(dm(x)))).forEach((y) => com.push({ ...y, d: x }));
+    if (com.length >= 6) break;
+  }
+  $("#h-comem").innerHTML = com.slice(0, 6).map((y) => `<div class="it clicavel" style="--cor:${corItem(y)}" data-dia="${y.d}"><div class="hora">${y.faixa || dm(y.d)}</div><div class="corpo"><span class="tag">${esc(tagItem(y))}</span><b>${esc(y.titulo)}</b></div></div>`).join("")
+    || `<p class="vazio">Nenhuma data nos próximos 45 dias.</p>`;
+
+  // aniversariantes
+  $("#h-aniv").innerHTML = anivResumo(d);
+}
+
+function anivResumo(d) {
+  if (S.anivErro === "sem-link") return `<p class="vazio">A lista de aniversariantes ainda não foi ligada. ${S.gestao ? "Cole o link na aba Configurações." : "A gestão faz isso nas Configurações."}</p>`;
+  if (S.anivErro) return `<p class="vazio">Não foi possível carregar a lista de aniversariantes agora.</p>`;
+  if (!S.anivCarregado) return `<p class="vazio">Carregando…</p>`;
+  const ini = somaDias(d, -diaSem(d));
+  const semana = [];
+  for (let i = 0; i < 7; i++) { const x = somaDias(ini, i); anivDe(x).forEach((n) => semana.push([x, n])); }
+  const mm = d.slice(5, 7);
+  const mes = [...S.aniv.entries()].filter(([k]) => k.startsWith(mm)).sort().flatMap(([k, ns]) => ns.map((n) => [k, n]));
+  const li = (lista, hoje) => lista.map(([x, n]) => `<li class="${(x.length > 5 ? x.slice(5) : x) === hoje ? "hoje-aniv" : ""}"><b>${(x.length > 5 ? x.slice(5) : x).split("-").reverse().join("/")}</b>${esc(n)}</li>`).join("");
+  return `<h3 style="margin-top:0">Nesta semana</h3>${semana.length ? `<ul class="aniv-lista">${li(semana, d.slice(5))}</ul>` : `<p class="vazio">Ninguém nesta semana.</p>`}
+    <h3>No mês de ${MESES[Number(mm) - 1]}</h3>${mes.length ? `<ul class="aniv-lista">${li(mes, d.slice(5))}</ul>` : `<p class="vazio">Ninguém neste mês.</p>`}`;
+}
+
+/* =====================================================================
+   RENDER: ANO, MÊS
+   ===================================================================== */
+function renderAno() {
+  let h = "";
+  for (let m = 0; m < 12; m++) h += miniMes(A, m);
+  $("#ano-grade").innerHTML = h;
+  $("#ano-legenda").innerHTML = legenda();
+}
+
+function renderMes() {
+  if (!S.mesSel) { const hj = hojeStr(); S.mesSel = hj.startsWith(String(A)) ? hj.slice(0, 7) : `${A}-02`; }
+  const [y, m] = S.mesSel.split("-").map(Number);
+  $("#m-tit").textContent = `${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)} de ${y}`;
+  $("#m-ant").disabled = m === 1; $("#m-prox").disabled = m === 12;
+  const camp = ART5.filter((x) => x[4] && Number(x[0].slice(5, 7)) === m).map((x) => x[2]);
+  const letivosMes = S.letivos.filter((x) => Number(x.slice(5, 7)) === m).length;
+  $("#m-campanhas").innerHTML = `<span>${letivosMes} dias letivos</span>` + camp.map((c) => `<span>${esc(c)}</span>`).join("");
+  const prim = new Date(y, m - 1, 1).getDay(), ult = new Date(y, m, 0).getDate(), hj = hojeStr();
+  let h = "";
+  for (let i = 0; i < prim; i++) h += `<div class="c vz"></div>`;
+  for (let dia = 1; dia <= ult; dia++) {
+    const d = ymd(y, m, dia);
+    const s = sit(d);
+    const its = itensDoDia(d).filter((x) => !["recesso", "escolar"].includes(x.tipo) || x.ev || x.local);
+    const an = anivDe(d);
+    const chips = its.map((x) => ({ cor: corItem(x), t: (x.ev && x.diaInteiro === false && x.horaInicio ? x.horaInicio + " " : "") + x.titulo }));
+    an.forEach((n) => chips.push({ cor: "var(--aniv)", t: "🎂 " + n }));
+    const vis = chips.slice(0, 3);
+    const n = S.numLetivo.get(d);
+    h += `<button type="button" class="c ${STATUS[s.st].cls} ${d === hj ? "hj" : ""}" data-dia="${d}" title="${esc([STATUS[s.st].nome, s.motivo].filter(Boolean).join(" · "))}">
+      <div class="n">${dia}<small>${n ? "#" + n : s.st !== "fds" && s.st !== "letivo" ? esc(STATUS[s.st].nome.split(" ")[0]) : ""}</small></div>
+      ${vis.map((c) => `<div class="ch" style="--cor:${c.cor}">${esc(c.t)}</div>`).join("")}
+      ${chips.length > 3 ? `<div class="mais">+${chips.length - 3} mais</div>` : ""}
+      <div class="pontos">${chips.slice(0, 5).map((c) => `<i style="--cor:${c.cor}"></i>`).join("")}</div></button>`;
+  }
+  $("#m-grade").innerHTML = h;
+  $("#m-legenda").innerHTML = legenda();
+}
+$("#m-ant").onclick = () => { const [y, m] = S.mesSel.split("-").map(Number); if (m > 1) { S.mesSel = `${y}-${pad(m - 1)}`; renderMes(); } };
+$("#m-prox").onclick = () => { const [y, m] = S.mesSel.split("-").map(Number); if (m < 12) { S.mesSel = `${y}-${pad(m + 1)}`; renderMes(); } };
+$("#m-atual").onclick = () => { S.mesSel = null; renderMes(); };
+
+/* =====================================================================
+   RENDER: COMPROMISSOS (agenda)
+   ===================================================================== */
+$("#a-tipo").innerHTML += Object.entries(TIPOS).map(([k, t]) => `<option value="${k}">${esc(t.nome)}</option>`).join("");
+$("#a-mes").innerHTML += MESES.map((m, i) => `<option value="${pad(i + 1)}">${m[0].toUpperCase() + m.slice(1)}</option>`).join("");
+["#a-busca", "#a-tipo", "#a-mes", "#a-passados", "#a-rede"].forEach((s) => $(s).addEventListener("input", renderAgenda));
+
+function renderAgenda() {
+  const busca = $("#a-busca").value.trim().toLowerCase();
+  const tipo = $("#a-tipo").value, mes = $("#a-mes").value;
+  const passados = $("#a-passados").checked, rede = $("#a-rede").checked;
+  const hj = hojeStr();
+  let lista = S.eventos.map((e) => ({ ...e, ev: true, d: e.data }));
+  if (rede && !tipo) {
+    PERIODOS_REDE.forEach((p) => lista.push({ ...p, d: p.ini, faixa: faixaTxt(p.ini, p.fim), rede: true }));
+    for (const [d, its] of S.base) its.filter((x) => ["feriado", "recesso", "escolar", "marco", "art5"].includes(x.tipo) && (!x.faixa || x.faixa.startsWith(dm(d))))
+      .forEach((x) => { if (!(x.tipo === "recesso" || x.tipo === "escolar") || !lista.some((y) => y.titulo === x.titulo && y.d === somaDias(d, -1))) lista.push({ ...x, d }); });
+  }
+  lista = lista.filter((x) => {
+    const fim = x.dataFim || x.fim || x.d;
+    if (!passados && fim < hj && hj.startsWith(String(A))) return false;
+    if (tipo && x.tipo !== tipo) return false;
+    if (mes && x.d.slice(5, 7) !== mes) return false;
+    if (busca && ![x.titulo, x.local, x.descricao, x.desc].join(" ").toLowerCase().includes(busca)) return false;
+    return true;
+  }).sort((a, b) => a.d.localeCompare(b.d) || String(a.horaInicio || "").localeCompare(String(b.horaInicio || "")));
+  let h = "", mesAtual = "";
+  lista.forEach((x) => {
+    const m = x.d.slice(5, 7);
+    if (m !== mesAtual) { mesAtual = m; h += `<div class="grupo-mes">${MESES[Number(m) - 1]}</div>`; }
+    h += `<div style="display:grid;grid-template-columns:62px 1fr;gap:10px;margin-bottom:8px;align-items:start">
+      <button type="button" class="btn sec peq" data-dia="${x.d}" title="Ver o dia" style="justify-content:center">${dm(x.d)}<br>${DIAS_CURTO[diaSem(x.d)]}</button>
+      ${itemHtml(x, x.d, { completo: true })}</div>`;
+  });
+  if (!h) h = S.eventos.length || rede
+    ? `<p class="vazio">Nenhum compromisso encontrado com esses filtros.</p>`
+    : `<p class="vazio">Ainda não há eventos cadastrados pela escola. ${S.gestao ? "Use o botão “Novo evento”." : "As datas da reunião geral de início do ano aparecem aqui assim que a gestão cadastrar."} Marque “Incluir datas da rede” para ver o calendário oficial.</p>`;
+  $("#a-lista").innerHTML = h;
+}
+
+/* =====================================================================
+   RENDER: DIAS LETIVOS
+   ===================================================================== */
+function renderLetivos() {
+  const total = S.letivos.length, meta = 200, falta = meta - total;
+  const hj = hojeStr();
+  const dados = hj >= ANO_LETIVO[0] ? S.letivos.filter((d) => d <= hj).length : 0;
+  const sabados = S.letivos.filter((d) => [0, 6].includes(diaSem(d))).length;
+  $("#l-cartoes").innerHTML = `
+    <div class="cartao ${falta > 0 ? "alerta" : "bom"}"><div class="rot">Dias letivos previstos</div><div class="val">${total} <small>/ ${meta}</small></div>
+      <div class="barra"><span style="width:${Math.min(100, total / meta * 100)}%"></span></div></div>
+    <div class="cartao ${falta > 0 ? "alerta" : "bom"}"><div class="rot">${falta > 0 ? "Faltam para 200" : falta < 0 ? "Acima de 200" : "Situação"}</div>
+      <div class="val">${falta > 0 ? falta : falta < 0 ? -falta : "✓"}</div><p class="dica">${falta > 0 ? "Cadastre a reposição como “Sábado letivo / reposição”." : "Calendário completo."}</p></div>
+    <div class="cartao"><div class="rot">Já cumpridos até hoje</div><div class="val">${dados}</div><p class="dica">${hj < ANO_LETIVO[0] ? "O ano letivo começa em 3/2." : "Contando a partir de 3/2."}</p></div>
+    <div class="cartao"><div class="rot">Sábados letivos cadastrados</div><div class="val">${sabados}</div></div>`;
+
+  const lin = (nome, a, b) => { const n = contaLetivos(a, b); return `<tr><td>${esc(nome)}</td><td>${faixaTxt(a, b)}</td><td class="num">${n}</td></tr>`; };
+  $("#l-periodos").innerHTML = `<thead><tr><th>Período</th><th>Datas</th><th class="num">Dias letivos</th></tr></thead><tbody>
+    ${TRIMESTRES.map((t) => lin(t.nome, t.ini, t.fim)).join("")}
+    <tr class="total"><td>Organização anual</td><td>${faixaTxt(...ANO_LETIVO)}</td><td class="num">${total}</td></tr>
+    ${SEMESTRES.map((t) => { const n = contaLetivos(t.ini, t.fim); return `<tr><td>${t.nome}</td><td>${faixaTxt(t.ini, t.fim)}</td><td class="num ${n >= 100 ? "ok-tx" : "ruim-tx"}">${n} / 100</td></tr>`; }).join("")}</tbody>`;
+
+  let ml = `<thead><tr><th>Mês</th><th class="num">Dias letivos</th><th class="num">Acumulado</th></tr></thead><tbody>`, acc = 0;
+  for (let m = 1; m <= 12; m++) {
+    const n = S.letivos.filter((d) => Number(d.slice(5, 7)) === m).length; acc += n;
+    if (n || (m >= 2 && m <= 12)) ml += `<tr><td style="text-transform:capitalize">${MESES[m - 1]}</td><td class="num">${n}</td><td class="num">${acc}</td></tr>`;
+  }
+  $("#l-meses").innerHTML = ml + `<tr class="total"><td>Total</td><td class="num">${total}</td><td></td></tr></tbody>`;
+
+  const porDia = [0, 0, 0, 0, 0, 0, 0];
+  S.letivos.forEach((d) => porDia[diaSem(d)]++);
+  $("#l-semana").innerHTML = `<thead><tr><th>Dia da semana</th>${TRIMESTRES.map((t) => `<th class="num">${t.n}º tri</th>`).join("")}<th class="num">Ano</th><th class="num">Referência</th><th>Situação</th></tr></thead><tbody>`
+    + [1, 2, 3, 4, 5, 6].map((w) => {
+      if (w === 6 && !porDia[6]) return "";
+      const porTri = TRIMESTRES.map((t) => S.letivos.filter((d) => d >= t.ini && d <= t.fim && diaSem(d) === w).length);
+      const dif = porDia[w] - 40;
+      return `<tr><td style="text-transform:capitalize">${DIAS[w]}</td>${porTri.map((n) => `<td class="num">${n}</td>`).join("")}<td class="num"><b>${porDia[w]}</b></td>
+        <td class="num">${w === 6 ? "—" : 40}</td><td>${w === 6 ? "Sábados letivos" : dif === 0 ? `<span class="ok-tx">ok</span>` : dif < 0 ? `<span class="ruim-tx">faltam ${-dif}</span>` : `<span>sobram ${dif}</span>`}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  const semAula = [];
+  for (const d of faixa(...ANO_LETIVO)) { const s = sit(d); if (diaSem(d) > 0 && diaSem(d) < 6 && !ehLetivo(s.st)) semAula.push([d, s]); }
+  $("#l-sem-aula").innerHTML = `<thead><tr><th>Data</th><th>Dia</th><th>Situação</th><th>Motivo</th></tr></thead><tbody>`
+    + semAula.map(([d, s]) => `<tr><td>${dm(d)}</td><td>${DIAS_CURTO[diaSem(d)]}</td><td><span class="selo ${STATUS[s.st].cls}">${STATUS[s.st].nome}</span></td><td>${esc(s.motivo || "")}</td></tr>`).join("")
+    + `</tbody>`;
+}
+
+/* =====================================================================
+   RENDER: ANIVERSARIANTES
+   ===================================================================== */
+function renderAniv() {
+  const fonte = $("#aniv-fonte");
+  if (S.anivErro === "sem-link") {
+    fonte.textContent = "";
+    $("#aniv-grade").innerHTML = `<p class="vazio">A lista vem da planilha do Cadastro de Servidores (aba “Aniversariantes”). ${S.gestao ? "Cole o link publicado da aba na seção Configurações." : "A gestão precisa ligar a lista nas Configurações."}</p>`;
+    return;
+  }
+  if (S.anivErro) { $("#aniv-grade").innerHTML = `<p class="vazio">Não foi possível carregar a lista agora. Tente recarregar a página.</p>`; return; }
+  fonte.textContent = "Dados do Cadastro de Servidores (somente servidores ativos, com dia e mês). Para corrigir uma data, atualize o cadastro.";
+  const mesHoje = hojeStr().slice(5, 7);
+  let h = "";
+  for (let m = 1; m <= 12; m++) {
+    const mm = pad(m);
+    const itens = [...S.aniv.entries()].filter(([k]) => k.startsWith(mm)).sort().flatMap(([k, ns]) => ns.map((n) => [k, n]));
+    h += `<div class="aniv-mes ${mm === mesHoje ? "atual" : ""}"><h4>${MESES[m - 1]}</h4>${itens.length
+      ? `<ul>${itens.map(([k, n]) => `<li><b>${k.slice(3)}/${mm}</b>${esc(n)}</li>`).join("")}</ul>` : `<p class="vazio">—</p>`}</div>`;
+  }
+  $("#aniv-grade").innerHTML = h;
+}
+
+/* =====================================================================
+   RENDER: CONFIGURAÇÕES
+   ===================================================================== */
+function renderConfig() {
+  $("#c-escola").value = S.config.nomeEscola || "";
+  $("#c-aniv").value = S.config.urlAniversariantes || "";
+  $("#c-agend").value = S.config.linkAgendamento || CONFIG.linkAgendamento;
+}
+$("#form-config").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!S.gestao) return;
+  const dados = {
+    nomeEscola: $("#c-escola").value.trim(),
+    urlAniversariantes: $("#c-aniv").value.trim(),
+    linkAgendamento: $("#c-agend").value.trim(),
+    atualizadoPor: S.user.uid, atualizadoPorNome: S.perfil.nome || S.user.email, atualizadoEm: serverTimestamp()
+  };
+  for (const k of ["urlAniversariantes", "linkAgendamento"]) {
+    if (dados[k] && !/^https:\/\//.test(dados[k])) { mensagem($("#c-msg"), "Os links precisam começar com https://"); return; }
+  }
+  try { await setDoc(doc(db, "calendarioConfig", "geral"), dados, { merge: true }); mensagem($("#c-msg"), "Configurações salvas.", "ok"); }
+  catch (err) { mensagem($("#c-msg"), "Não foi possível salvar: " + traduzErro(err)); }
+};
+
+/* =====================================================================
+   MODAL DO DIA
+   ===================================================================== */
+function abrirDia(d) {
+  if (!d.startsWith(String(A))) return;
+  $("#md-tit").textContent = dataLonga(d);
+  const s = sit(d), tri = trimestreDe(d);
+  let h = `<div class="linha" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px">${seloSituacao(d)}${tri ? `<span class="selo st-fds">${tri.nome}</span>` : ""}${s.motivo ? `<span class="selo st-fds">${esc(s.motivo)}</span>` : ""}</div>`;
+  const itens = itensDoDia(d);
+  const per = periodosAtivos(d).filter((p) => p.rede);
+  h += `<div class="itens">${itens.map((x) => itemHtml(x, d, { completo: true })).join("")}
+    ${per.map((p) => `<div class="it" style="--cor:var(--ev-prazo)"><div class="corpo"><span class="tag">Período · ${faixaTxt(p.ini, p.fim)}</span><b>${esc(p.titulo)}</b><small>${esc(p.desc || "")}</small></div></div>`).join("")}
+    ${anivDe(d).length ? `<div class="it" style="--cor:var(--aniv)"><div class="corpo"><span class="tag">Aniversário</span><b>🎂 ${esc(anivDe(d).join(", "))}</b></div></div>` : ""}
+    </div>`;
+  if (!itens.length && !per.length && !anivDe(d).length) h += `<p class="vazio">Nada marcado para este dia.</p>`;
+  h += `<div class="modal-rodape"><button class="btn sec" type="button" data-ir-hoje="${d}">Abrir no painel do dia</button>
+    ${S.gestao ? `<button class="btn" type="button" data-novo="${d}">＋ Evento neste dia</button>` : ""}</div>`;
+  $("#md-corpo").innerHTML = h;
+  abrirModal("#modal-dia");
+}
+
+/* cliques delegados (dias, editar, novo) */
+document.addEventListener("click", (e) => {
+  const ed = e.target.closest("[data-editar]");
+  if (ed) { e.stopPropagation(); abrirEvento(S.eventos.find((x) => x.id === ed.dataset.editar)); return; }
+  const nv = e.target.closest("[data-novo]");
+  if (nv) { fecharModal($("#modal-dia")); abrirEvento(null, nv.dataset.novo); return; }
+  const ih = e.target.closest("[data-ir-hoje]");
+  if (ih) { fecharModal($("#modal-dia")); S.dataSel = ih.dataset.irHoje; irPara("hoje"); scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const sel = e.target.closest("[data-sel]");
+  if (sel) { S.dataSel = sel.dataset.sel; renderHoje(); return; }
+  const dia = e.target.closest("[data-dia]");
+  if (dia && !e.target.closest(".modal")) abrirDia(dia.dataset.dia);
+});
+
+/* navegação do painel */
+const dataAtualPainel = () => S.dataSel || hojeStr();
+$("#h-ant").onclick = () => { S.dataSel = somaDias(dataAtualPainel(), -1); renderHoje(); };
+$("#h-prox").onclick = () => { S.dataSel = somaDias(dataAtualPainel(), 1); renderHoje(); };
+$("#h-hoje").onclick = () => { S.dataSel = null; renderHoje(); };
+$("#h-inicio").onclick = () => { S.dataSel = ANO_LETIVO[0]; renderHoje(); };
+$("#h-data").onchange = (e) => { if (e.target.value) { S.dataSel = e.target.value; renderHoje(); } };
+
+/* =====================================================================
+   EVENTOS: formulário
+   ===================================================================== */
+$("#e-tipo").innerHTML = Object.entries(TIPOS).map(([k, t]) => `<option value="${k}">${esc(t.nome)}</option>`).join("");
+$("#e-publico").innerHTML = PUBLICOS.map((p) => `<label><input type="checkbox" value="${esc(p)}"> ${esc(p)}</label>`).join("");
+const atualizarDicaTipo = () => { $("#e-tipo-dica").textContent = TIPOS[$("#e-tipo").value]?.dica || ""; };
+$("#e-tipo").onchange = atualizarDicaTipo;
+const atualizarHoras = () => $("#e-horas").classList.toggle("oculto", $("#e-inteiro").checked);
+$("#e-inteiro").onchange = atualizarHoras;
+
+function abrirEvento(ev, dataPadrao) {
+  if (!S.gestao) { abrirModal("#modal-login"); return; }
+  S.editando = ev || null;
+  $("#me-tit").textContent = ev ? "Editar evento" : "Novo evento";
+  $("#e-titulo").value = ev?.titulo || "";
+  $("#e-tipo").value = ev?.tipo || "evento";
+  $("#e-data").value = ev?.data || dataPadrao || (S.dataSel && S.dataSel.startsWith(String(A)) ? S.dataSel : (hojeStr().startsWith(String(A)) ? hojeStr() : ANO_LETIVO[0]));
+  $("#e-fim").value = ev?.dataFim && ev.dataFim !== ev.data ? ev.dataFim : "";
+  $("#e-inteiro").checked = ev ? ev.diaInteiro !== false : true;
+  $("#e-hi").value = ev?.horaInicio || ""; $("#e-hf").value = ev?.horaFim || "";
+  $("#e-local").value = ev?.local || "";
+  $("#e-desc").value = ev?.descricao || "";
+  const pub = ev?.publico || ["Todos os servidores"];
+  $$("#e-publico input").forEach((i) => (i.checked = pub.includes(i.value)));
+  $("#e-excluir").classList.toggle("oculto", !ev);
+  $("#e-autoria").textContent = ev ? `Cadastrado por ${ev.criadoPorNome || "—"}${ev.atualizadoPorNome && ev.atualizadoPorNome !== ev.criadoPorNome ? ` · alterado por ${ev.atualizadoPorNome}` : ""}` : "";
+  mensagem($("#e-msg"), "");
+  atualizarDicaTipo(); atualizarHoras();
+  abrirModal("#modal-evento");
+  setTimeout(() => $("#e-titulo").focus(), 50);
+}
+$("#btn-novo").onclick = () => abrirEvento(null);
+$("#a-novo").onclick = () => abrirEvento(null);
+
+$("#form-evento").onsubmit = async (e) => {
+  e.preventDefault();
+  const dados = {
+    titulo: $("#e-titulo").value.trim(),
+    tipo: $("#e-tipo").value,
+    data: $("#e-data").value,
+    dataFim: $("#e-fim").value || $("#e-data").value,
+    diaInteiro: $("#e-inteiro").checked,
+    horaInicio: $("#e-inteiro").checked ? "" : $("#e-hi").value,
+    horaFim: $("#e-inteiro").checked ? "" : $("#e-hf").value,
+    local: $("#e-local").value.trim(),
+    publico: [...$$("#e-publico input:checked")].map((i) => i.value),
+    descricao: $("#e-desc").value.trim()
+  };
+  if (!dados.titulo) return mensagem($("#e-msg"), "Informe o título.");
+  if (!/^2027-\d{2}-\d{2}$/.test(dados.data)) return mensagem($("#e-msg"), `Escolha uma data de ${A}.`);
+  if (dados.dataFim < dados.data) return mensagem($("#e-msg"), "A data final é anterior à data inicial.");
+  if (diasEntre(dados.data, dados.dataFim) > 92) return mensagem($("#e-msg"), "Um evento pode durar no máximo 3 meses.");
+  if (!dados.diaInteiro && !dados.horaInicio) return mensagem($("#e-msg"), "Informe o horário de início ou marque “Dia inteiro”.");
+  if (dados.horaFim && dados.horaInicio && dados.horaFim < dados.horaInicio) return mensagem($("#e-msg"), "O término é antes do início.");
+  if (dados.tipo === "sabado") {
+    for (const d of faixa(dados.data, dados.dataFim)) {
+      if (sit(d).st === "feriado") return mensagem($("#e-msg"), `${dm(d)} é feriado. Escolha outra data para a reposição.`);
+    }
+  }
+  const nome = S.perfil?.nome || S.user.email;
+  $("#e-salvar").disabled = true;
+  try {
+    if (S.editando) {
+      await updateDoc(doc(db, "calendarioEventos", S.editando.id), { ...dados, atualizadoPor: S.user.uid, atualizadoPorNome: nome, atualizadoEm: serverTimestamp() });
+      toast("Evento atualizado.");
+    } else {
+      await addDoc(collection(db, "calendarioEventos"), { ...dados, criadoPor: S.user.uid, criadoPorNome: nome, criadoEm: serverTimestamp(),
+        atualizadoPor: S.user.uid, atualizadoPorNome: nome, atualizadoEm: serverTimestamp() });
+      toast("Evento cadastrado. Já está visível para todos.");
+    }
+    fecharModal($("#modal-evento"));
+  } catch (err) { mensagem($("#e-msg"), "Não foi possível salvar: " + traduzErro(err)); }
+  finally { $("#e-salvar").disabled = false; }
+};
+$("#e-excluir").onclick = async () => {
+  if (!S.editando) return;
+  if (!confirm(`Excluir “${S.editando.titulo}”? Ele some do calendário de todos.`)) return;
+  try { await deleteDoc(doc(db, "calendarioEventos", S.editando.id)); toast("Evento excluído."); fecharModal($("#modal-evento")); }
+  catch (err) { mensagem($("#e-msg"), "Não foi possível excluir: " + traduzErro(err)); }
+};
+
+/* =====================================================================
+   LOGIN DA GESTÃO (mesma conta do Agendamento de Espaços)
+   ===================================================================== */
+function traduzErro(e) {
+  const c = e?.code || "";
+  return ({
+    "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.",
+    "auth/user-not-found": "E-mail ou senha incorretos.", "auth/invalid-email": "E-mail inválido.",
+    "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos.", "auth/network-request-failed": "Sem conexão com a internet.",
+    "permission-denied": "Seu perfil não tem permissão para isso.", "unavailable": "Sem conexão com o servidor. Tente de novo."
+  })[c] || e?.message || "Erro inesperado.";
+}
+$("#btn-entrar").onclick = () => { mensagem($("#l-msg"), ""); abrirModal("#modal-login"); setTimeout(() => $("#l-email").focus(), 50); };
+$("#btn-sair").onclick = async () => {
+  if (!confirm("Sair? Você também sai do Agendamento de Espaços neste navegador.")) return;
+  await signOut(auth); toast("Você saiu.");
+};
+$("#form-login").onsubmit = async (e) => {
+  e.preventDefault();
+  mensagem($("#l-msg"), "Entrando…", "info");
+  try {
+    await signInWithEmailAndPassword(auth, $("#l-email").value.trim(), $("#l-senha").value);
+    $("#l-senha").value = "";
+  } catch (err) { mensagem($("#l-msg"), traduzErro(err)); }
+};
+
+onAuthStateChanged(auth, async (u) => {
+  S.user = u; S.perfil = null; S.gestao = false;
+  if (u) {
+    try {
+      const snap = await getDoc(doc(db, "usuarios", u.uid));
+      S.perfil = snap.exists() ? snap.data() : null;
+    } catch (e) { S.perfil = null; }
+    const p = S.perfil;
+    const contaAntiga = /@agendamento\.local$/i.test(u.email || "");
+    let aviso = "";
+    if (!p) aviso = "Seu cadastro não foi encontrado no Agendamento de Espaços.";
+    else if (p.status !== "aprovado") aviso = "Seu cadastro ainda não está aprovado no Agendamento de Espaços.";
+    else if (contaAntiga) aviso = "Atualize seu acesso para e-mail e senha no Agendamento de Espaços antes de editar o calendário.";
+    else if (!u.emailVerified) aviso = "Confirme o seu e-mail (link enviado pelo Agendamento) para editar o calendário.";
+    else if (!CONFIG.perfisGestao.includes(p.role)) aviso = `Seu perfil (${PERFIS[p.role] || p.role}) só visualiza o calendário.`;
+    S.gestao = !aviso;
+    if (!$("#modal-login").classList.contains("oculto")) {
+      if (S.gestao) { fecharModal($("#modal-login")); toast(`Olá, ${(p.nome || "").split(" ")[0]}! Você pode editar o calendário.`); }
+      else mensagem($("#l-msg"), aviso, "info");
+    }
+  }
+  $("#quem").classList.toggle("oculto", !u || !S.perfil);
+  $("#quem-nome").textContent = S.perfil?.nome || u?.email || "";
+  $("#quem-perfil").textContent = S.perfil ? (PERFIS[S.perfil.role] || S.perfil.role) + (S.gestao ? " · pode editar" : " · visualização") : "";
+  $("#btn-entrar").classList.toggle("oculto", !!u);
+  $("#btn-sair").classList.toggle("oculto", !u);
+  $("#btn-novo").classList.toggle("oculto", !S.gestao);
+  $$(".so-gestao").forEach((el) => el.classList.toggle("oculto", !S.gestao));
+  if (!S.gestao && S.aba === "config") irPara("hoje"); else renderTudo();
+});
+
+/* =====================================================================
+   DADOS EM TEMPO REAL (leitura pública)
+   ===================================================================== */
+function erroCarga(onde, e) {
+  console.error(onde, e);
+  const a = $("#aviso-erro");
+  a.textContent = e?.code === "permission-denied"
+    ? "Não foi possível ler os eventos da escola: as regras do Firebase ainda não liberam a leitura do calendário. Publique o arquivo firestore.rules atualizado."
+    : "Sem conexão com o servidor no momento. Mostrando só o calendário da rede.";
+  a.classList.remove("oculto");
+}
+onSnapshot(collection(db, "calendarioEventos"), (snap) => {
+  S.eventos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.data || ""))
+    .map((e) => ({ ...e, dataFim: e.dataFim || e.data }));
+  S.eventosOk = true;
+  $("#aviso-erro").classList.add("oculto");
+  recalcular(); renderTudo();
+}, (e) => erroCarga("eventos", e));
+
+let urlAnivAnterior = null;
+onSnapshot(doc(db, "calendarioConfig", "geral"), (snap) => {
+  S.config = snap.exists() ? snap.data() : {};
+  $("#t-escola").textContent = S.config.nomeEscola ? `${S.config.nomeEscola} · Resolução SEE nº 5.328/2026` : "Rede Estadual de Minas Gerais · Resolução SEE nº 5.328/2026";
+  const la = S.config.linkAgendamento || CONFIG.linkAgendamento;
+  $("#link-agendamento").href = la; $("#link-agendamento").classList.toggle("oculto", !la);
+  $("#l-esqueci").href = la;
+  if (S.aba === "config") renderConfig();
+  if (S.config.urlAniversariantes !== urlAnivAnterior) { urlAnivAnterior = S.config.urlAniversariantes; carregarAniversariantes(); }
+  else renderTudo();
+}, (e) => { erroCarga("config", e); if (urlAnivAnterior === null) { urlAnivAnterior = ""; carregarAniversariantes(); } });
+
+/* =====================================================================
+   INÍCIO
+   ===================================================================== */
+function renderAba() {
+  ({ hoje: renderHoje, ano: renderAno, mes: renderMes, agenda: renderAgenda, letivos: renderLetivos, aniv: renderAniv, config: renderConfig })[S.aba]?.();
+}
+function renderTudo() { renderAba(); }
+
+$("#rodape-versao").textContent = "v" + CONFIG.versao;
+$("#link-agendamento").href = CONFIG.linkAgendamento; $("#link-agendamento").classList.remove("oculto");
+$("#l-esqueci").href = CONFIG.linkAgendamento;
+const params = new URLSearchParams(location.search);
+if (params.get("embed") === "1") document.body.classList.add("embed");
+if (/^2027-\d{2}-\d{2}$/.test(params.get("data") || "")) S.dataSel = params.get("data");
+montarBase();
+recalcular();
+irPara(["hoje", "ano", "mes", "agenda", "letivos", "aniv"].includes(params.get("aba")) ? params.get("aba") : "hoje");
+</script>
+</body>
+</html>
