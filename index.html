@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ================= TEMA COLORIDO (azuis da logo da escola) ================= */
+  /* ================= CORES (azuis da logo da escola) ================= */
   :root {
     --fundo: #f3f9fd; --papel: #ffffff; --papel-2: #ebf5fb;
     --texto: #16364d; --suave: #4d6982; --borda: #d6e7f2; --borda-forte: #b3d1e4;
@@ -35,24 +35,6 @@
     --ev-escolar: #3b3f9c; --ev-sabado: #1d6b64; --marcador: #5fb47f; --aniv: #e07aa0;
     --pontos-1: #f5aecb; --pontos-2: #7cc4ea; --pontos-3: #e3c27c; --pontos-4: #8febe6;
   }
-  /* ================= TEMA NEUTRO ================= */
-  [data-tema="neutro"] {
-    --fundo: #f7f6f4; --papel: #ffffff; --papel-2: #f3f1ee;
-    --texto: #2f2c29; --suave: #77716b; --borda: #e6e2dd; --borda-forte: #d6d0c9;
-    --principal: #4b4640; --principal-escuro: #2f2c29; --foco: #b5aca2; --principal-claro: #eeebe7;
-    --letivo-bg: #f1f4f1; --letivo-tx: #3d5a45; --letivo-bd: #d5ddd6;
-    --feriado-bg: #ece3e1; --feriado-tx: #7a4a45; --feriado-bd: #d9c8c4;
-    --recesso-bg: #efebe3; --recesso-tx: #6d5f3f; --recesso-bd: #ddd5c4;
-    --ferias-bg: #f3f0ea; --ferias-tx: #6d5f3f; --ferias-bd: #e3ddd1;
-    --escolar-bg: #e7eaee; --escolar-tx: #3e4f66; --escolar-bd: #cfd6df;
-    --sabado-bg: #e4ecea; --sabado-tx: #35605a; --sabado-bd: #c8d8d4;
-    --fds-bg: #f6f5f3; --fds-tx: #aaa49e; --fora-bg: #f3f2f0; --fora-tx: #aaa49e;
-    --ev-evento: #6b5a7e; --ev-reuniao: #4d6a80; --ev-formacao: #3e4f66; --ev-avaliacao: #8a6a45;
-    --ev-prazo: #8a525e; --ev-comemorativa: #4d7259; --ev-feriado: #7a4a45; --ev-recesso: #6d5f3f;
-    --ev-escolar: #3e4f66; --ev-sabado: #35605a; --marcador: #6d8f78; --aniv: #9a6a7c;
-    --pontos-1: #e2ddd7; --pontos-2: #e2ddd7; --pontos-3: #e2ddd7; --pontos-4: #e2ddd7;
-  }
-
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fundo);
@@ -322,7 +304,6 @@
       <a id="link-agendamento" class="btn sec oculto" target="_blank" rel="noopener">🗓️ Agendar espaço</a>
       <a id="link-cadastro" class="btn sec oculto" target="_blank" rel="noopener">📝 Cadastro do servidor</a>
       <button id="btn-novo" class="btn oculto" type="button">＋ Novo evento</button>
-      <button id="btn-tema" class="btn sec icone" type="button" title="Trocar entre versão colorida e neutra" aria-label="Trocar cores">🎨</button>
       <button id="btn-entrar" class="btn sec" type="button">Entrar (gestão)</button>
       <button id="btn-sair" class="btn sec oculto" type="button">Sair</button>
     </div>
@@ -597,7 +578,7 @@ const firebaseConfig = {
 };
 
 const CONFIG = {
-  versao: "1.2.0",
+  versao: "1.2.2",
   ano: 2027,
   // Perfis do Agendamento que podem editar o calendário (precisa bater com gestaoCalendario() no firestore.rules)
   perfisGestao: ["admin", "direcao", "vice", "supervisor"],
@@ -605,7 +586,7 @@ const CONFIG = {
   linkAgendamento: "https://luanadias-dev.github.io/agendamento-espacos/",
   // Endereço padrão do Cadastro do Servidor, terminado em /exec (pode ser trocado na aba Configurações).
   // Vazio = o botão não aparece.
-  linkCadastro: "",
+  linkCadastro: "https://script.google.com/a/macros/eepjis.com/s/AKfycbzQ95kZbTekkjW5iqsTcDBVHOiz8yIViSrLxTh-OBLxmItlxjzMdZO2QINE7CqSstqNXA/exec",
   // Datas do município que valem para todas as escolas e já entram prontas.
   // tipo "feriado" ou "recesso" tira o dia da contagem de dias letivos.
   datasLocais: [
@@ -969,18 +950,8 @@ async function carregarAniversariantes() {
 const anivDe = (d) => S.aniv.get(d.slice(5)) || [];
 
 /* =====================================================================
-   TEMA, ABAS, AVISOS
+   ABAS, AVISOS
    ===================================================================== */
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-function aplicarTema(t) { document.documentElement.dataset.tema = t === "neutro" ? "neutro" : ""; }
-aplicarTema(ler("cal-tema"));
-$("#btn-tema").onclick = () => {
-  const novo = document.documentElement.dataset.tema === "neutro" ? "" : "neutro";
-  aplicarTema(novo); guardar("cal-tema", novo);
-  toast(novo ? "Versão neutra" : "Versão colorida");
-};
-
 let toastTimer;
 function toast(txt, tipo = "") {
   const t = $("#toast"); t.textContent = txt; t.className = tipo;
