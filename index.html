@@ -320,6 +320,7 @@
     <div class="acoes-topo">
       <div id="quem" class="quem oculto"><b id="quem-nome"></b><span id="quem-perfil"></span></div>
       <a id="link-agendamento" class="btn sec oculto" target="_blank" rel="noopener">🗓️ Agendar espaço</a>
+      <a id="link-cadastro" class="btn sec oculto" target="_blank" rel="noopener">📝 Cadastro do servidor</a>
       <button id="btn-novo" class="btn oculto" type="button">＋ Novo evento</button>
       <button id="btn-tema" class="btn sec icone" type="button" title="Trocar entre versão colorida e neutra" aria-label="Trocar cores">🎨</button>
       <button id="btn-entrar" class="btn sec" type="button">Entrar (gestão)</button>
@@ -486,6 +487,9 @@
         <p class="dica">Na planilha do Cadastro de Servidores: Arquivo › Compartilhar › Publicar na web › escolha só a aba <b>Aniversariantes</b> e o formato <b>Valores separados por vírgula (.csv)</b>. Cole aqui o link gerado.</p>
         <label for="c-agend">Link do Agendamento de Espaços (botão no topo)</label>
         <input type="url" id="c-agend" maxlength="300" placeholder="https://luanadias-dev.github.io/agendamento-espacos/">
+        <label for="c-cad">Link do Cadastro do Servidor (botão no topo)</label>
+        <input type="url" id="c-cad" maxlength="300" placeholder="https://script.google.com/macros/s/.../exec">
+        <p class="dica">É o link do formulário, terminado em <b>/exec</b>. Como o calendário é público, não use o link com <b>?modo=admin</b>. Sem link, o botão não aparece.</p>
         <div class="modal-rodape" style="justify-content:flex-start"><button class="btn" type="submit">Salvar configurações</button></div>
         <div id="c-msg"></div>
       </form>
@@ -593,12 +597,15 @@ const firebaseConfig = {
 };
 
 const CONFIG = {
-  versao: "1.0.1",
+  versao: "1.1.0",
   ano: 2027,
   // Perfis do Agendamento que podem editar o calendário (precisa bater com gestaoCalendario() no firestore.rules)
   perfisGestao: ["admin", "direcao", "vice", "supervisor"],
   // Endereço padrão do Agendamento de Espaços (pode ser trocado na aba Configurações)
   linkAgendamento: "https://luanadias-dev.github.io/agendamento-espacos/",
+  // Endereço padrão do Cadastro do Servidor, terminado em /exec (pode ser trocado na aba Configurações).
+  // Vazio = o botão não aparece.
+  linkCadastro: "",
   // Datas do município que valem para todas as escolas e já entram prontas.
   // tipo "feriado" ou "recesso" tira o dia da contagem de dias letivos.
   datasLocais: [
@@ -1336,10 +1343,19 @@ function renderAniv() {
 /* =====================================================================
    RENDER: CONFIGURAÇÕES
    ===================================================================== */
+// Aceita só o link público do formulário (Apps Script terminado em /exec, sem ?modo=admin).
+const linkCadastroValido = (u) => /^https:\/\/script\.google\.com\/[^\s?#]+\/exec$/.test(u || "");
+function mostrarLinkCadastro() {
+  const link = [S.config.linkCadastro, CONFIG.linkCadastro].find(linkCadastroValido);
+  const a = $("#link-cadastro");
+  if (link) a.href = link; else a.removeAttribute("href");
+  a.classList.toggle("oculto", !link);
+}
 function renderConfig() {
   $("#c-escola").value = S.config.nomeEscola || "";
   $("#c-aniv").value = S.config.urlAniversariantes || "";
   $("#c-agend").value = S.config.linkAgendamento || CONFIG.linkAgendamento;
+  $("#c-cad").value = S.config.linkCadastro || CONFIG.linkCadastro;
 }
 $("#form-config").onsubmit = async (e) => {
   e.preventDefault();
@@ -1353,8 +1369,28 @@ $("#form-config").onsubmit = async (e) => {
   for (const k of ["urlAniversariantes", "linkAgendamento"]) {
     if (dados[k] && !/^https:\/\//.test(dados[k])) { mensagem($("#c-msg"), "Os links precisam começar com https://"); return; }
   }
-  try { await setDoc(doc(db, "calendarioConfig", "geral"), dados, { merge: true }); mensagem($("#c-msg"), "Configurações salvas.", "ok"); }
-  catch (err) { mensagem($("#c-msg"), "Não foi possível salvar: " + traduzErro(err)); }
+  const cad = $("#c-cad").value.trim();
+  if (cad && !linkCadastroValido(cad)) {
+    mensagem($("#c-msg"), "O link do Cadastro do Servidor precisa começar com https://script.google.com/ e terminar em /exec, sem ?modo=admin."); return;
+  }
+  const ref = doc(db, "calendarioConfig", "geral");
+  // O campo só é enviado quando muda, para não depender das regras do Firebase nos outros salvamentos.
+  const mudouCad = cad !== (S.config.linkCadastro || CONFIG.linkCadastro);
+  try {
+    await setDoc(ref, mudouCad ? { ...dados, linkCadastro: cad } : dados, { merge: true });
+    mensagem($("#c-msg"), "Configurações salvas.", "ok");
+  } catch (err) {
+    if (mudouCad && err?.code === "permission-denied") {
+      // As regras podem recusar só o campo novo: salva o restante e avisa.
+      try {
+        await setDoc(ref, dados, { merge: true });
+        $("#c-cad").value = cad;
+        mensagem($("#c-msg"), "As outras configurações foram salvas, mas o Firebase recusou o link do Cadastro do Servidor. Libere o campo linkCadastro em calendarioConfig, no firestore.rules.");
+        return;
+      } catch (e2) { err = e2; }
+    }
+    mensagem($("#c-msg"), "Não foi possível salvar: " + traduzErro(err));
+  }
 };
 
 /* =====================================================================
@@ -1565,6 +1601,7 @@ onSnapshot(doc(db, "calendarioConfig", "geral"), (snap) => {
   const la = S.config.linkAgendamento || CONFIG.linkAgendamento;
   $("#link-agendamento").href = la; $("#link-agendamento").classList.toggle("oculto", !la);
   $("#l-esqueci").href = la;
+  mostrarLinkCadastro();
   if (S.aba === "config") renderConfig();
   if (S.config.urlAniversariantes !== urlAnivAnterior) { urlAnivAnterior = S.config.urlAniversariantes; carregarAniversariantes(); }
   else renderTudo();
@@ -1581,6 +1618,7 @@ function renderTudo() { renderAba(); }
 $("#rodape-versao").textContent = "v" + CONFIG.versao;
 $("#link-agendamento").href = CONFIG.linkAgendamento; $("#link-agendamento").classList.remove("oculto");
 $("#l-esqueci").href = CONFIG.linkAgendamento;
+mostrarLinkCadastro();
 const params = new URLSearchParams(location.search);
 if (params.get("embed") === "1") document.body.classList.add("embed");
 if (/^2027-\d{2}-\d{2}$/.test(params.get("data") || "")) S.dataSel = params.get("data");
