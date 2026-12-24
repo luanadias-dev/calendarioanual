@@ -2,7 +2,7 @@
 <!--
   Iolux — arquitetura de ideias para a educação
   © 2026 Luana Dias. Todos os direitos reservados.
-  Projeto: Calendário Escolar · Planner da Gestão · Versão 1.0
+  Projeto: Calendário Escolar · Planner da Gestão · Versão 1.3
   Base legal: Resolução SEE/MG nº 5.328, de 10/11/2026 (Calendário Escolar 2027)
 -->
 <html lang="pt-BR">
@@ -304,7 +304,7 @@
       <a id="link-agendamento" class="btn sec oculto" target="_blank" rel="noopener">🗓️ Agendar espaço</a>
       <a id="link-cadastro" class="btn sec oculto" target="_blank" rel="noopener">📝 Cadastro do servidor</a>
       <button id="btn-novo" class="btn oculto" type="button">＋ Novo evento</button>
-      <button id="btn-entrar" class="btn sec" type="button">Entrar (gestão)</button>
+      <button id="btn-entrar" class="btn sec" type="button">Entrar</button>
       <button id="btn-sair" class="btn sec oculto" type="button">Sair</button>
     </div>
   </div>
@@ -348,6 +348,10 @@
 
     <div class="grade-hoje">
       <div class="col">
+        <div class="painel oculto" id="h-contratos-painel">
+          <h2><span class="emoji">📄</span> Términos de contrato</h2>
+          <div id="h-contratos" class="itens"></div>
+        </div>
         <div class="painel">
           <h2><span class="emoji">📍</span> Compromissos do dia</h2>
           <div id="h-dia" class="itens"></div>
@@ -463,21 +467,21 @@
       <form id="form-config">
         <label for="c-escola">Nome da escola (aparece no topo)</label>
         <input type="text" id="c-escola" maxlength="140" placeholder="Ex.: Escola Estadual ...">
-        <label for="c-aniv">Link da aba "Aniversariantes" publicada (CSV)</label>
+        <label for="c-aniv">Link da aba "Aniversariantes" publicada (CSV), usado só enquanto o portal de cadastro não tiver a lista</label>
         <input type="url" id="c-aniv" maxlength="600" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv">
         <p class="dica">Na planilha do Cadastro de Servidores: Arquivo › Compartilhar › Publicar na web › escolha só a aba <b>Aniversariantes</b> e o formato <b>Valores separados por vírgula (.csv)</b>. Cole aqui o link gerado.</p>
         <label for="c-agend">Link do Agendamento de Espaços (botão no topo)</label>
         <input type="url" id="c-agend" maxlength="300" placeholder="https://luanadias-dev.github.io/agendamento-espacos/">
         <label for="c-cad">Link do Cadastro do Servidor (botão no topo)</label>
         <input type="url" id="c-cad" maxlength="300" placeholder="https://script.google.com/macros/s/.../exec">
-        <p class="dica">É o link do formulário, terminado em <b>/exec</b>. Como o calendário é público, não use o link com <b>?modo=admin</b>. Sem link, o botão não aparece.</p>
+        <p class="dica">É o endereço do portal de cadastro. Também aceita o formulário antigo, terminado em <b>/exec</b>. Sem link, o botão não aparece.</p>
         <div class="modal-rodape" style="justify-content:flex-start"><button class="btn" type="submit">Salvar configurações</button></div>
         <div id="c-msg"></div>
       </form>
     </div>
     <div class="painel">
       <h2>Quem pode editar</h2>
-      <p style="margin:0">Cadastram, editam e excluem eventos as contas do Agendamento de Espaços com perfil <b>Administrador</b>, <b>Direção</b>, <b>Vice-direção</b> ou <b>Supervisão</b>. O perfil é definido pelo administrador na aba <i>Usuários</i> do Agendamento. Todos os demais servidores veem o calendário sem precisar entrar.</p>
+      <p style="margin:0">Cadastram, editam e excluem eventos as contas do Agendamento de Espaços com perfil <b>Administrador</b>, <b>Direção</b>, <b>Vice-direção</b> ou <b>Supervisão</b>. O perfil é definido pelo administrador na aba <i>Usuários</i> do Agendamento. Todos os demais servidores veem o calendário sem precisar entrar. O <b>Departamento Pessoal</b> e a <b>Secretaria</b> veem também os términos de contrato, só depois de entrar.</p>
     </div>
   </section>
 </main>
@@ -537,9 +541,9 @@
 
 <div id="modal-login" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="ml-tit">
   <div class="modal-caixa" style="max-width:420px">
-    <div class="modal-cab"><h2 id="ml-tit">Entrar (gestão)</h2><button class="fechar" data-fechar aria-label="Fechar">×</button></div>
+    <div class="modal-cab"><h2 id="ml-tit">Entrar</h2><button class="fechar" data-fechar aria-label="Fechar">×</button></div>
     <div class="modal-corpo">
-      <p class="dica" style="margin-top:0">Use o mesmo e-mail e senha do <b>Agendamento de Espaços</b>. Só é preciso entrar para cadastrar ou editar eventos.</p>
+      <p class="dica" style="margin-top:0">Use o mesmo e-mail e senha do <b>Agendamento de Espaços</b>. A gestão entra para cadastrar e editar eventos. O Departamento Pessoal e a secretaria entram para ver os términos de contrato.</p>
       <form id="form-login">
         <label for="l-email">E-mail</label>
         <input type="email" id="l-email" autocomplete="username" required>
@@ -561,7 +565,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp }
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* =====================================================================
@@ -578,15 +582,18 @@ const firebaseConfig = {
 };
 
 const CONFIG = {
-  versao: "1.2.2",
+  versao: "1.3.0",
   ano: 2027,
   // Perfis do Agendamento que podem editar o calendário (precisa bater com gestaoCalendario() no firestore.rules)
   perfisGestao: ["admin", "direcao", "vice", "supervisor"],
+  // Perfis que, depois de entrar, veem os términos de contrato (precisa estar em cadVe() no firestore.rules).
+  // Não editam eventos. Os contratos nunca são gravados no calendário, que é público.
+  perfisContratos: ["dp", "secretaria"],
   // Endereço padrão do Agendamento de Espaços (pode ser trocado na aba Configurações)
   linkAgendamento: "https://luanadias-dev.github.io/agendamento-espacos/",
-  // Endereço padrão do Cadastro do Servidor, terminado em /exec (pode ser trocado na aba Configurações).
+  // Endereço padrão do Cadastro dos Servidores (pode ser trocado na aba Configurações).
   // Vazio = o botão não aparece.
-  linkCadastro: "https://script.google.com/a/macros/eepjis.com/s/AKfycbzQ95kZbTekkjW5iqsTcDBVHOiz8yIViSrLxTh-OBLxmItlxjzMdZO2QINE7CqSstqNXA/exec",
+  linkCadastro: "https://luanadias-dev.github.io/cadastro-servidores/",
   // Datas do município que valem para todas as escolas e já entram prontas.
   // tipo "feriado" ou "recesso" tira o dia da contagem de dias letivos.
   datasLocais: [
@@ -594,7 +601,7 @@ const CONFIG = {
   ]
 };
 
-const PERFIS = { admin: "Administrador", direcao: "Direção", vice: "Vice-direção", supervisor: "Supervisão", professor: "Professor(a)" };
+const PERFIS = { admin: "Administrador", direcao: "Direção", vice: "Vice-direção", supervisor: "Supervisão", dp: "Departamento Pessoal", secretaria: "Secretaria", professor: "Professor(a)" };
 
 /* =====================================================================
    UTILITÁRIOS DE DATA
@@ -799,7 +806,8 @@ const S = {
   user: null, perfil: null, gestao: false,
   eventos: [], config: {}, aniv: new Map(), anivErro: "", anivCarregado: false,
   aba: "hoje", dataSel: null, mesSel: null,
-  base: new Map(), dias: new Map(), letivos: [], editando: null, eventosOk: false
+  base: new Map(), dias: new Map(), letivos: [], editando: null, eventosOk: false,
+  setor: false, contratos: [], contratosErro: "", pararContratos: []
 };
 
 /* =====================================================================
@@ -879,19 +887,52 @@ const sit = (d) => S.dias.get(d) || situacao(d);
 const trimestreDe = (d) => TRIMESTRES.find((t) => d >= t.ini && d <= t.fim);
 const contaLetivos = (a, b) => S.letivos.filter((d) => d >= a && d <= b).length;
 
+/* ---------- Términos de contrato (só para DP e secretaria, depois de entrar) ---------- */
+const contratosDo = (d) => S.contratos.filter((c) => c.fim === d);
+function ligarContratos(ligar) {
+  S.pararContratos.forEach((f) => f());
+  S.pararContratos = []; S.contratos = []; S.contratosErro = ""; S.setor = ligar;
+  // apaga os nomes que ficaram desenhados nas abas escondidas (cada aba é redesenhada ao abrir)
+  ["#m-grade", "#ano-grade", "#md-corpo", "#h-contratos"].forEach((x) => ($(x).innerHTML = ""));
+  if (!ligar) return;
+  const partes = {};
+  ["", "2"].forEach((n) => {
+    S.pararContratos.push(onSnapshot(query(collection(db, "servidores"), where("dataFim" + n, ">", "")), (snap) => {
+      // guarda só o que a tela mostra: CPF, endereço e contatos são descartados aqui
+      partes[n] = snap.docs.map((x) => ({ id: x.id, ...x.data() }))
+        .filter((x) => x.situacao !== "Encerrado/Desligado" && (!n || x.numCargos === "2"))
+        .map((x) => ({ id: x.id, nome: x.nome, fim: x["dataFim" + n], desc: [`MASP ${x.masp}-${(n && x.maspDigito2) || x.maspDigito}`, [x["cargo" + n], x["disciplina" + n]].filter(Boolean).join(" - ") + (n ? " (2º cargo)" : ""), x["vinculo" + n]].filter(Boolean).join(" · ") }));
+      S.contratos = Object.values(partes).flat().sort((a, b) => a.fim.localeCompare(b.fim) || a.nome.localeCompare(b.nome, "pt-BR"));
+      renderTudo();
+    }, (e) => { console.error("contratos", e); S.contratosErro = traduzErro(e); renderTudo(); }));
+  });
+}
+function renderContratos(d) {
+  $("#h-contratos-painel").classList.toggle("oculto", !S.setor);
+  if (!S.setor) { $("#h-contratos").innerHTML = ""; return; }
+  const item = (c, tag, corC) => `<div class="it" style="--cor:${corC}"><div class="hora">${dm(c.fim)}</div><div class="corpo"><span class="tag">${tag}</span><b>${esc(c.nome)}</b><small>${esc(c.desc)}</small></div></div>`;
+  const falta = (c) => diasEntre(d, c.fim);
+  const venc = S.contratos.filter((c) => falta(c) < 0), hoje = S.contratos.filter((c) => falta(c) === 0), prox = S.contratos.filter((c) => falta(c) > 0 && falta(c) <= 30);
+  const dia = d === hojeStr() ? "hoje" : "neste dia";
+  $("#h-contratos").innerHTML = S.contratosErro ? `<p class="vazio">Não foi possível carregar os contratos: ${esc(S.contratosErro)}</p>`
+    : (hoje.map((c) => item(c, `Termina ${dia}`, "var(--ev-prazo)")).join("") || `<p class="vazio">Nenhum contrato termina ${dia}.</p>`)
+      + (venc.length ? `<h3>Vencidos, aguardando decisão (${venc.length})</h3>` + venc.map((c) => item(c, `Venceu há ${-falta(c)} dia(s)`, "var(--ev-feriado)")).join("") : "")
+      + (prox.length ? `<h3>Próximos 30 dias (${prox.length})</h3>` + prox.map((c) => item(c, `Em ${falta(c)} dia(s)`, "var(--ev-recesso)")).join("") : "");
+}
+
 /** Todos os itens de um dia, na ordem de exibição. */
 function itensDoDia(d) {
-  const lista = [];
+  const lista = contratosDo(d).map((c) => ({ tipo: "contrato", titulo: "Término de contrato: " + c.nome, desc: c.desc }));
   eventosDoDia(d).forEach((e) => lista.push({ ...e, ev: true }));
   (S.base.get(d) || []).forEach((x) => { if (x.tipo !== "ferias") lista.push(x); });
-  const ordem = (x) => x.ev ? (x.diaInteiro === false && x.horaInicio ? 1 : 0) : ({ feriado: -2, recesso: -1, escolar: -1, marco: 2, art5: 3, comem: 4 }[x.tipo] ?? 5);
+  const ordem = (x) => x.ev ? (x.diaInteiro === false && x.horaInicio ? 1 : 0) : ({ contrato: -3, feriado: -2, recesso: -1, escolar: -1, marco: 2, art5: 3, comem: 4 }[x.tipo] ?? 5);
   return lista.sort((a, b) => ordem(a) - ordem(b) || String(a.horaInicio || "").localeCompare(String(b.horaInicio || "")));
 }
 const corItem = (x) => x.ev ? cor(x.tipo)
-  : ({ feriado: "var(--ev-feriado)", recesso: "var(--ev-recesso)", escolar: "var(--ev-escolar)", marco: "var(--principal)", art5: "var(--ev-comemorativa)", comem: "var(--marcador)" }[x.tipo] || "var(--suave)");
+  : ({ contrato: "var(--ev-prazo)", feriado: "var(--ev-feriado)", recesso: "var(--ev-recesso)", escolar: "var(--ev-escolar)", marco: "var(--principal)", art5: "var(--ev-comemorativa)", comem: "var(--marcador)" }[x.tipo] || "var(--suave)");
 const tagItem = (x) => x.ev ? (TIPOS[x.tipo]?.nome || "Evento")
-  : x.local ? "Feriado municipal" : ({ feriado: "Feriado nacional", recesso: "Recesso da rede", escolar: "Dia escolar", marco: "Calendário da rede", art5: "Tema transversal", comem: "Data comemorativa" }[x.tipo] || "");
-const temEventoOuData = (d) => itensDoDia(d).some((x) => x.ev || x.tipo === "art5" || x.tipo === "comem" || x.tipo === "marco" || x.local);
+  : x.local ? "Feriado municipal" : ({ contrato: "Contrato · só DP e secretaria", feriado: "Feriado nacional", recesso: "Recesso da rede", escolar: "Dia escolar", marco: "Calendário da rede", art5: "Tema transversal", comem: "Data comemorativa" }[x.tipo] || "");
+const temEventoOuData = (d) => itensDoDia(d).some((x) => x.ev || x.tipo === "contrato" || x.tipo === "art5" || x.tipo === "comem" || x.tipo === "marco" || x.local);
 
 function periodosAtivos(d) {
   const p = PERIODOS_REDE.filter((x) => d >= x.ini && d <= x.fim).map((x) => ({ ...x, rede: true }));
@@ -925,13 +966,23 @@ function linkCsv(u) {
   return u;
 }
 async function carregarAniversariantes() {
-  const url = linkCsv(S.config.urlAniversariantes);
   S.aniv = new Map(); S.anivErro = ""; S.anivCarregado = false;
+  // A lista do portal de cadastro vale mais que a da planilha antiga, que fica só como reserva
+  if (S.anivPortal?.length) {
+    S.anivPortal.forEach(({ nome, dia }) => {
+      const m = String(dia || "").match(/^(\d{2})\/(\d{2})$/); if (!nome || !m) return;
+      const chave = `${m[2]}-${m[1]}`; if (!S.aniv.has(chave)) S.aniv.set(chave, []);
+      S.aniv.get(chave).push(nome);
+    });
+    S.anivCarregado = true; renderTudo(); return;
+  }
+  const url = linkCsv(S.config.urlAniversariantes);
   if (!url) { S.anivErro = "sem-link"; renderTudo(); return; }
   try {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const linhas = lerCsv(await r.text());
+    if (S.anivPortal?.length) return; // a lista do portal chegou enquanto a da planilha carregava
     linhas.slice(1).forEach((l) => {
       const nome = (l[0] || "").trim();
       const m = String(l[1] || "").match(/(\d{1,2})\/(\d{1,2})/);
@@ -1083,8 +1134,10 @@ function renderHoje() {
   }
   $("#h-lembrete").innerHTML = `💡 ${lembretesDoDia(d)}`;
 
-  // dia
-  const itens = itensDoDia(d);
+  renderContratos(d);
+
+  // dia (os contratos têm painel próprio, acima)
+  const itens = itensDoDia(d).filter((x) => x.tipo !== "contrato");
   const aniv = anivDe(d);
   let h = itens.map((x) => itemHtml(x, d, { completo: true })).join("");
   if (aniv.length) h += `<div class="it" style="--cor:var(--aniv)"><div class="corpo"><span class="tag">Aniversário</span><b>🎂 ${esc(aniv.join(", "))}</b></div></div>`;
@@ -1314,8 +1367,8 @@ function renderAniv() {
 /* =====================================================================
    RENDER: CONFIGURAÇÕES
    ===================================================================== */
-// Aceita só o link público do formulário (Apps Script terminado em /exec, sem ?modo=admin).
-const linkCadastroValido = (u) => /^https:\/\/script\.google\.com\/[^\s?#]+\/exec$/.test(u || "");
+// Aceita o portal do cadastro (GitHub Pages) ou o formulário antigo (Apps Script terminado em /exec, sem ?modo=admin).
+const linkCadastroValido = (u) => /^https:\/\/(script\.google\.com\/[^\s?#]+\/exec|luanadias-dev\.github\.io\/[^\s?#]+)$/.test(u || "");
 function mostrarLinkCadastro() {
   const link = [S.config.linkCadastro, CONFIG.linkCadastro].find(linkCadastroValido);
   const a = $("#link-cadastro");
@@ -1342,7 +1395,7 @@ $("#form-config").onsubmit = async (e) => {
   }
   const cad = $("#c-cad").value.trim();
   if (cad && !linkCadastroValido(cad)) {
-    mensagem($("#c-msg"), "O link do Cadastro do Servidor precisa começar com https://script.google.com/ e terminar em /exec, sem ?modo=admin."); return;
+    mensagem($("#c-msg"), "O link do Cadastro do Servidor precisa ser o endereço do portal (https://luanadias-dev.github.io/...) ou o do formulário antigo, terminado em /exec."); return;
   }
   const ref = doc(db, "calendarioConfig", "geral");
   // O campo só é enviado quando muda, para não depender das regras do Firebase nos outros salvamentos.
@@ -1515,29 +1568,35 @@ $("#form-login").onsubmit = async (e) => {
 };
 
 onAuthStateChanged(auth, async (u) => {
-  S.user = u; S.perfil = null; S.gestao = false;
+  S.user = u; S.perfil = null; S.gestao = false; ligarContratos(false);
+  $$(".modal:not(#modal-login)").forEach(fecharModal);
   if (u) {
     try {
       const snap = await getDoc(doc(db, "usuarios", u.uid));
+      if (S.user !== u) return;
       S.perfil = snap.exists() ? snap.data() : null;
     } catch (e) { S.perfil = null; }
     const p = S.perfil;
     const contaAntiga = /@agendamento\.local$/i.test(u.email || "");
-    let aviso = "";
+    let aviso = "", setor = false;
     if (!p) aviso = "Seu cadastro não foi encontrado no Agendamento de Espaços.";
     else if (p.status !== "aprovado") aviso = "Seu cadastro ainda não está aprovado no Agendamento de Espaços.";
     else if (contaAntiga) aviso = "Atualize seu acesso para e-mail e senha no Agendamento de Espaços antes de editar o calendário.";
     else if (!u.emailVerified) aviso = "Confirme o seu e-mail (link enviado pelo Agendamento) para editar o calendário.";
+    else if (CONFIG.perfisContratos.includes(p.role)) setor = true;
     else if (!CONFIG.perfisGestao.includes(p.role)) aviso = `Seu perfil (${PERFIS[p.role] || p.role}) só visualiza o calendário.`;
-    S.gestao = !aviso;
+    S.gestao = !aviso && !setor;
+    if (setor) ligarContratos(true);
     if (!$("#modal-login").classList.contains("oculto")) {
       if (S.gestao) { fecharModal($("#modal-login")); toast(`Olá, ${(p.nome || "").split(" ")[0]}! Você pode editar o calendário.`); }
+      else if (setor) { fecharModal($("#modal-login")); irPara("hoje"); toast(`Olá, ${(p.nome || "").split(" ")[0]}! Os términos de contrato estão no painel do dia.`); }
       else mensagem($("#l-msg"), aviso, "info");
     }
   }
   $("#quem").classList.toggle("oculto", !u || !S.perfil);
   $("#quem-nome").textContent = S.perfil?.nome || u?.email || "";
-  $("#quem-perfil").textContent = S.perfil ? (PERFIS[S.perfil.role] || S.perfil.role) + (S.gestao ? " · pode editar" : " · visualização") : "";
+  $("#quem-perfil").textContent = S.perfil ? (PERFIS[S.perfil.role] || S.perfil.role) + (S.gestao ? " · pode editar" : S.setor ? " · contratos" : " · visualização") : "";
+  $("#link-agendamento").style.display = S.setor ? "none" : ""; // DP e secretaria não usam o Agendamento
   $("#btn-entrar").classList.toggle("oculto", !!u);
   $("#btn-sair").classList.toggle("oculto", !u);
   $("#btn-novo").classList.toggle("oculto", !S.gestao);
@@ -1566,6 +1625,10 @@ onSnapshot(collection(db, "calendarioEventos"), (snap) => {
 }, (e) => erroCarga("eventos", e));
 
 let urlAnivAnterior = null;
+onSnapshot(doc(db, "servidoresPublico", "aniversariantes"), (snap) => {
+  S.anivPortal = (snap.exists() && snap.data().lista) || [];
+  if (S.anivPortal.length) carregarAniversariantes();
+}, () => {}); // sem as regras novas, continua a lista da planilha
 onSnapshot(doc(db, "calendarioConfig", "geral"), (snap) => {
   S.config = snap.exists() ? snap.data() : {};
   $("#t-escola").textContent = S.config.nomeEscola ? `${S.config.nomeEscola} · Resolução SEE nº 5.328/2026` : "Rede Estadual de Minas Gerais · Resolução SEE nº 5.328/2026";
